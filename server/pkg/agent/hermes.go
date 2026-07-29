@@ -1127,7 +1127,7 @@ func (c *hermesClient) extractPromptResult(data json.RawMessage) {
 	// agents (notably xAI Grok Build) put per-turn metering only under
 	// result._meta — either as `_meta.usage` or as flat token counters on
 	// `_meta` itself. Without this fallback, tasks complete with an empty
-	// usage map and Multica's Usage/cost dashboards stay at zero.
+	// usage map and AIPRO's Usage/cost dashboards stay at zero.
 	if !acpTokenUsagePresent(pr.usage) {
 		if metaUsage := parseACPTokenUsageFromMeta(resp.Meta); acpTokenUsagePresent(metaUsage) {
 			pr.usage = metaUsage
@@ -1803,7 +1803,7 @@ func extractACPAuthMethods(result json.RawMessage) []string {
 // extractACPCurrentModelID pulls the model selected by the ACP runtime out of
 // a session/new or session/resume response. Hermes returns this when it uses
 // its own default model, so token usage can still be attributed to a real model
-// even when Multica did not pass an explicit agent.model override.
+// even when AIPRO did not pass an explicit agent.model override.
 func extractACPCurrentModelID(result json.RawMessage) string {
 	var r struct {
 		Models struct {

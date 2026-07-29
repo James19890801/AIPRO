@@ -5,7 +5,7 @@ description: サインアップからエージェントへの最初のタスク�
 
 import { Callout } from "fumadocs-ui/components/callout";
 
-このページは Multica Cloud を最初から最後まで案内します — **サインアップ → [CLI](/cli) のインストール → [デーモン](/daemon-runtimes)の起動 → [エージェント](/agents)の作成 → 最初の[タスク](/tasks)の割り当て**。約 5 分かかります。
+このページは AIPRO Cloud を最初から最後まで案内します — **サインアップ → [CLI](/cli) のインストール → [デーモン](/daemon-runtimes)の起動 → [エージェント](/agents)の作成 → 最初の[タスク](/tasks)の割り当て**。約 5 分かかります。
 
 前提条件は 1 つだけです: ローカルに [AI コーディングツール](/providers)（[Antigravity](/providers#antigravity)、[Claude Code](/providers#claude-code)、[CodeBuddy](/providers#codebuddy)、[Codex](/providers#codex)、[Cursor](/providers#cursor)、[Copilot](/providers#copilot)、[Hermes](/providers#hermes)、[Kimi](/providers#kimi)、[Kiro CLI](/providers#kiro-cli)、[OpenCode](/providers#opencode)、[OpenClaw](/providers#openclaw)、[Pi](/providers#pi)、[Qoder](/providers#qoder)、[Trae CLI](/providers#trae), [DevEco Code](/providers#deveco-code) のいずれか）を少なくとも 1 つ、すでにインストールしておくこと。デーモンは起動時にこれらを自動検出し、1 つもなければ起動を拒否します。
 
@@ -15,7 +15,7 @@ import { Callout } from "fumadocs-ui/components/callout";
 
 サインアップ後は（アカウント名から生成された）デフォルトのワークスペースに自動的に配置されます。後で名前を変更したり、新しいワークスペースを作成したりできます。
 
-## 2. Multica CLI をインストールする
+## 2. AIPRO CLI をインストールする
 
 **macOS / Linux（Homebrew 推奨）**:
 
@@ -51,7 +51,7 @@ multica setup
 
 `multica setup` は次を実行します。
 
-1. CLI が Multica Cloud に接続するよう構成します
+1. CLI が AIPRO Cloud に接続するよう構成します
 2. ログインのためにブラウザを開きます（Web と同じメール確認コード / Google OAuth）
 3. 生成された PAT を `~/.multica/config.json` に保存します
 4. **デーモンを自動的に起動します** — 3 秒ごとにタスクをポーリングし、15 秒ごとにハートビートを送信し始めます
@@ -106,7 +106,7 @@ multica issue assign MUL-1 --to my-agent-name
 1. 3 秒以内にタスクを取得します（ステータスが `queued` から `dispatched` に変わります）
 2. 一致する AI コーディングツールを呼び出して作業を開始します（ステータスが `running` になります）
 3. AI がローカルで作業します — コードディレクトリを読んだり、コマンドを実行したり、ファイルを編集したりできます
-4. 完了すると結果を Multica に報告します（自動リトライが作動するかどうかに応じて、ステータスが `completed` または `failed` になります）
+4. 完了すると結果を AIPRO に報告します（自動リトライが作動するかどうかに応じて、ステータスが `completed` または `failed` になります）
 
 Web UI は**リアルタイムで**（WebSocket を通じて）更新されます — 再読み込みは不要です。
 

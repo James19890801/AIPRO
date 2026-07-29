@@ -13,7 +13,7 @@ import {
 
 const cdpFrame = {
   functionName: "parseMarkdownChunked",
-  url: "file:///Applications/Multica.app/Contents/Resources/app.asar/out/renderer/assets/index-abc.js",
+  url: "file:///Applications/AIPRO.app/Contents/Resources/app.asar/out/renderer/assets/index-abc.js",
   location: { lineNumber: 412, columnNumber: 17 },
   // Present on every real paused frame; both dereference into live values.
   scopeChain: [{ type: "local", object: { objectId: "{secret-scope}" } }],
@@ -101,13 +101,13 @@ describe("sanitizeHangStackFrames", () => {
 describe("redactFrameUrl", () => {
   it("strips the install path, which can contain the OS username", () => {
     expect(
-      redactFrameUrl("file:///Users/someone/Applications/Multica.app/out/renderer/main.js"),
+      redactFrameUrl("file:///Users/someone/Applications/AIPRO.app/out/renderer/main.js"),
     ).toBe("renderer/main.js");
   });
 
   it("is idempotent, so re-sanitizing does not erode the value", () => {
     const once = redactFrameUrl(
-      "file:///Users/someone/Applications/Multica.app/out/renderer/main.js",
+      "file:///Users/someone/Applications/AIPRO.app/out/renderer/main.js",
     );
     expect(redactFrameUrl(once)).toBe(once);
   });

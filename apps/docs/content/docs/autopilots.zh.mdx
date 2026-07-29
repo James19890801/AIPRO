@@ -5,7 +5,7 @@ description: 让智能体按 cron 定时自己开工，或在 webhook 到来时�
 
 import { Callout } from "fumadocs-ui/components/callout";
 
-Autopilots 让 [智能体](/agents) **按调度自动开工**——配好 cron 和时区，到点 Multica 自己派发 [`task`](/tasks)，不需要你每次触发。适合定期巡检、周期性报告、凌晨跑的清理任务这类"standing order"场景。和前三种触发方式（[分配](/assigning-issues) / [@ 提及](/mentioning-agents) / [对话](/chat) 都是你主动喊一声）相比，Autopilots 的核心差别是**时间驱动**。
+Autopilots 让 [智能体](/agents) **按调度自动开工**——配好 cron 和时区，到点 AIPRO 自己派发 [`task`](/tasks)，不需要你每次触发。适合定期巡检、周期性报告、凌晨跑的清理任务这类"standing order"场景。和前三种触发方式（[分配](/assigning-issues) / [@ 提及](/mentioning-agents) / [对话](/chat) 都是你主动喊一声）相比，Autopilots 的核心差别是**时间驱动**。
 
 ## 配置一个 Autopilot
 
@@ -35,7 +35,7 @@ Autopilot 有两种执行模式，**建议从"先建 issue 模式"开始**：
 - `*/30 * * * *`，`UTC` —— 每 30 分钟一次
 - `0 3 * * *`，`UTC` —— 每天 UTC 凌晨 3 点
 
-Multica 服务器每 **30 秒**扫一次到期的触发器——**触发时刻最多延迟 30 秒**，不是秒级精准。服务器重启时如果恰好错过触发点，启动时会补扫漏掉的触发（不会丢触发，但会立刻补跑）。
+AIPRO 服务器每 **30 秒**扫一次到期的触发器——**触发时刻最多延迟 30 秒**，不是秒级精准。服务器重启时如果恰好错过触发点，启动时会补扫漏掉的触发（不会丢触发，但会立刻补跑）。
 
 ## 手动触发一次
 
@@ -53,13 +53,13 @@ multica autopilot trigger <autopilot-id>
 ## 通过 Webhook 触发
 
 Autopilot 也可以由入站 HTTP webhook 触发。在详情页添加一个 **Webhook**
-触发器，Multica 会生成一个唯一的 URL：
+触发器，AIPRO 会生成一个唯一的 URL：
 
 ```
-https://<你的 Multica host>/api/webhooks/autopilots/awt_…
+https://<你的 AIPRO host>/api/webhooks/autopilots/awt_…
 ```
 
-向这个 URL POST 任意 JSON。Multica 会先持久化投递，并同步准入一条
+向这个 URL POST 任意 JSON。AIPRO 会先持久化投递，并同步准入一条
 幂等 run，返回带有 `status = accepted | skipped` 和 `run_id` 的 `200 OK`。
 数据库 worker 随后恢复 accepted run，把请求体保存为 run 的
 `trigger_payload`，再按和 schedule 触发器完全一致的方式派发给智能体。
@@ -82,7 +82,7 @@ curl -X POST "$MULTICA_WEBHOOK_URL" \
 { "event": "github.pull_request.opened", "eventPayload": { } }
 ```
 
-也可以直接发任意 JSON 对象 / 数组。Multica 会规范化为内部封装：
+也可以直接发任意 JSON 对象 / 数组。AIPRO 会规范化为内部封装：
 
 ```json
 {
@@ -92,7 +92,7 @@ curl -X POST "$MULTICA_WEBHOOK_URL" \
 }
 ```
 
-不带 `event` 字段时，Multica 会按以下顺序从常见 header 和 body 字段
+不带 `event` 字段时，AIPRO 会按以下顺序从常见 header 和 body 字段
 推断：`X-GitHub-Event` + body `action`，`X-Gitlab-Event`、
 `X-Event-Type`、body 里的 `event` / `type` / `action`。都不命中时事件
 名退化为 `webhook.received`。
@@ -126,7 +126,7 @@ GitHub 投递用 `X-GitHub-Delivery` 去重；通用发送方可以提供
 
 #### 事件名和 action 从哪来
 
-Multica 按下面的顺序从入站请求里推断 `event` 和 `action`，**先命中先用**。
+AIPRO 按下面的顺序从入站请求里推断 `event` 和 `action`，**先命中先用**。
 
 **1. Body envelope。** 如果 body 是一个 JSON 对象、且带字符串字段
 `event`，就直接用它作为事件名。可选的 `eventPayload` 对象再
@@ -260,7 +260,7 @@ curl -X POST "$MULTICA_WEBHOOK_URL" \
 服务端设置 `MULTICA_PUBLIC_URL`（例如 `https://multica.example.com`）后，
 触发器响应里会带绝对的 `webhook_url`，UI 直接显示可复制的 URL。没设
 时 UI 会用客户端的 API origin 拼出 URL——desktop 和同源 web 没问题，
-但自定义反向代理就不行了。Multica **故意不**从 `Host` /
+但自定义反向代理就不行了。AIPRO **故意不**从 `Host` /
 `X-Forwarded-Host` header 推断公开主机，避免反代配置失误时被诱导生成
 指向攻击者域名的 webhook URL。
 

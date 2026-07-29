@@ -206,7 +206,7 @@ describe("ThinkingPropRow", () => {
     renderRow({ value: "" });
 
     await screen.findByText("Thinking");
-    // Empty value means Multica omits --effort, so the local CLI's
+    // Empty value means AIPRO omits --effort, so the local CLI's
     // config decides — chip + tooltip both read "Follow CLI config".
     expect((await screen.findAllByText("Follow CLI config")).length).toBeGreaterThan(0);
   });

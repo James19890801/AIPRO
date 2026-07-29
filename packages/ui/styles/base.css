@@ -1,5 +1,5 @@
 /* =============================================================================
- * Multica shared base styles — imported by all apps
+ * AIPRO shared base styles — imported by all apps
  * ============================================================================= */
 
 /* Shiki dual themes: CSS-only light/dark switching via CSS variables */
@@ -14,7 +14,7 @@
   color: var(--shiki-dark) !important;
 }
 
-/* Multica icon: entrance spin animation */
+/* AIPRO icon: entrance spin animation */
 @keyframes entrance-spin {
   0% { transform: rotate(0deg); opacity: 0; }
   50% { opacity: 1; }
@@ -313,13 +313,13 @@ html[data-sidebar-resizing="true"] * {
 /* In-page find (Cmd/Ctrl+F on the issue detail page). Matches are painted with
  * the CSS Custom Highlight API — ranges only, no DOM mutation — so the tint
  * layers cleanly over React-rendered markdown and the contenteditable
- * title/description editors. `multica-find-active` is registered with a higher
+ * title/description editors. `aipro-find-active` is registered with a higher
  * priority so the current match paints on top of the dimmer all-matches tint. */
-::highlight(multica-find) {
+::highlight(aipro-find) {
   background-color: var(--find-match);
   color: var(--find-match-foreground);
 }
-::highlight(multica-find-active) {
+::highlight(aipro-find-active) {
   background-color: var(--find-match-active);
   color: var(--find-match-foreground);
 }

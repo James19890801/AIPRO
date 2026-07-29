@@ -7,7 +7,7 @@ import {
 } from "./navigation-guard";
 
 const DEV_RENDERER = "http://localhost:5173/";
-const PROD_RENDERER = "file:///Applications/Multica.app/Contents/renderer/index.html";
+const PROD_RENDERER = "file:///Applications/AIPRO.app/Contents/renderer/index.html";
 
 describe("isTrustedRendererURL", () => {
   describe("dev server origin", () => {
@@ -40,7 +40,7 @@ describe("isTrustedRendererURL", () => {
       // this safe.
       expect(
         isTrustedRendererURL(
-          "file:///Applications/Multica.app/Contents/renderer/other.html",
+          "file:///Applications/AIPRO.app/Contents/renderer/other.html",
           PROD_RENDERER,
         ),
       ).toBe(false);

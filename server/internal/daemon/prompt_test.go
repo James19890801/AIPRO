@@ -299,7 +299,7 @@ func TestBuildChatPromptChannelAwareness(t *testing.T) {
 			ChatChannelType: "slack",
 			ChatMessage:     "你刚刚和 xxx 聊了什么",
 		})
-		for _, want := range []string{"Slack", "NOT in Multica", "multica chat history", "multica chat thread", "Do NOT narrate"} {
+		for _, want := range []string{"Slack", "NOT in AIPRO", "multica chat history", "multica chat thread", "Do NOT narrate"} {
 			if !strings.Contains(out, want) {
 				t.Fatalf("slack-backed prompt missing %q\n--- output ---\n%s", want, out)
 			}
@@ -389,7 +389,7 @@ func TestBuildChatPromptNoNarrationOnEveryChannel(t *testing.T) {
 // the bug this matrix exists to catch:
 //
 //   - delivery: `attachment upload` guidance is injected iff there is NO channel.
-//     Any IM reply leaves Multica, where the upload has nothing to bind to.
+//     Any IM reply leaves AIPRO, where the upload has nothing to bind to.
 //   - history: the `chat history` / `chat thread` commands are injected iff the
 //     channel is Slack. Those endpoints are hardwired to h.SlackHistory
 //     (handler/chat_history.go) — on Feishu they answer "no channel

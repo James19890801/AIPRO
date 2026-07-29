@@ -127,7 +127,7 @@ type TaskContextForEnv struct {
 	ChatSessionID                 string                  // non-empty for chat tasks
 	// ChatChannelType is the IM platform behind a chat session ("slack",
 	// "feishu"); empty for a web/mobile chat. The brief reads it for DELIVERY
-	// policy only: any non-empty value means the reply leaves Multica for an
+	// policy only: any non-empty value means the reply leaves AIPRO for an
 	// external channel, so `multica attachment upload` cannot deliver a file and
 	// the Output section says text-only instead (MUL-4899). The orthogonal
 	// history-command policy is Slack-only and lives in the per-turn chat prompt

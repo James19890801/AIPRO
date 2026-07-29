@@ -1,11 +1,11 @@
 ---
 title: Self-Host 快速上手
-description: 在自己的服务器或本机用 Docker 把 Multica 跑起来（也可以在 Kubernetes 上用 Helm）。约 10 分钟。
+description: 在自己的服务器或本机用 Docker 把 AIPRO 跑起来（也可以在 Kubernetes 上用 Helm）。约 10 分钟。
 ---
 
 import { Callout } from "fumadocs-ui/components/callout";
 
-这一页带你用 Docker 把 Multica 的**服务器**（后端 + 前端 + PostgreSQL）跑在自己的机器或服务器上。走完这一篇你的数据就完全在自己手里——包括 [工作区](/workspaces)、[issue](/issues)、[评论](/comments)、[智能体](/agents) 配置。
+这一页带你用 Docker 把 AIPRO 的**服务器**（后端 + 前端 + PostgreSQL）跑在自己的机器或服务器上。走完这一篇你的数据就完全在自己手里——包括 [工作区](/workspaces)、[issue](/issues)、[评论](/comments)、[智能体](/agents) 配置。
 
 智能体**执行**还是靠你本地跑的 [守护进程](/daemon-runtimes) + 本地装好的 [AI 编程工具](/providers)——这点和 Cloud 完全一样。Self-host 换掉的是服务器那一层，不是执行那一层。
 
@@ -31,7 +31,7 @@ make selfhost
 `make selfhost` 会：
 
 1. 如果没有 `.env` 文件，从 `.env.example` 自动生成一份，并**生成随机 JWT_SECRET 和 Postgres 密码**
-2. 拉取官方 Docker 镜像（PostgreSQL、Multica backend、Multica frontend）
+2. 拉取官方 Docker 镜像（PostgreSQL、AIPRO backend、AIPRO frontend）
 3. 用 `docker-compose.selfhost.yml` 启动全部服务
 4. 等后端 `/health` 端点准备就绪
 
@@ -236,7 +236,7 @@ docker compose -f docker-compose.selfhost.yml up -d
 
 ### `git pull` 到底更新了什么
 
-`git pull` 更新的是 **`docker-compose.selfhost.yml` 本身**——新增的环境变量、新增的服务、改过的 healthcheck。它**不是**拉新版本 Multica 的机制。
+`git pull` 更新的是 **`docker-compose.selfhost.yml` 本身**——新增的环境变量、新增的服务、改过的 healthcheck。它**不是**拉新版本 AIPRO 的机制。
 
 真正决定你跑哪个版本的是 `docker compose pull`：它去 GHCR 查这个 tag 当前指向哪个镜像。所以一个几个月没更新的 checkout 照样能拉到今天的 `latest` 镜像；反过来，只跑 `git pull` 而不拉镜像、不重建容器，什么都不会变。
 
@@ -336,7 +336,7 @@ multica setup self-host \
   --app-url http://multica.dev.lan
 ```
 
-要换到某个 Multica 版本，就在 values 文件里设 `images.backend.tag` / `images.frontend.tag`，再 `helm upgrade`——升级也走这条路，因为 tag 变了才会强制重新拉取并滚动更新。`kubectl -n multica rollout restart deploy/multica-backend deploy/multica-frontend` 只有在你同时把 `images.backend.pullPolicy` / `images.frontend.pullPolicy` 设成 `Always` 时才会重新拉浮动 tag；chart 默认是 `IfNotPresent`，会直接复用节点上已缓存的镜像。`helm -n multica uninstall multica` 只删工作负载，PVC 和 Secret 都保留；`kubectl delete namespace multica` 才会全清。
+要换到某个 AIPRO 版本，就在 values 文件里设 `images.backend.tag` / `images.frontend.tag`，再 `helm upgrade`——升级也走这条路，因为 tag 变了才会强制重新拉取并滚动更新。`kubectl -n multica rollout restart deploy/multica-backend deploy/multica-frontend` 只有在你同时把 `images.backend.pullPolicy` / `images.frontend.pullPolicy` 设成 `Always` 时才会重新拉浮动 tag；chart 默认是 `IfNotPresent`，会直接复用节点上已缓存的镜像。`helm -n multica uninstall multica` 只删工作负载，PVC 和 Secret 都保留；`kubectl delete namespace multica` 才会全清。
 
 完整参考——三种登录方式、为了绕过 web 镜像 build-time 写死的 `REMOTE_API_URL` 而加的 `backend` ExternalName 别名、资源限制、TLS——都在仓库的 [`SELF_HOSTING.md`](https://github.com/multica-ai/multica/blob/main/SELF_HOSTING.md#kubernetes-deployment-alternative)。
 

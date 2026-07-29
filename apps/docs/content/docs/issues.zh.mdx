@@ -1,17 +1,17 @@
 ---
 title: Issue 与 project
-description: Multica 的核心工作单位——可以分配给人，也可以分配给智能体。
+description: AIPRO 的核心工作单位——可以分配给人，也可以分配给智能体。
 ---
 
 import { Callout } from "fumadocs-ui/components/callout";
 
-Issue（工作项）是 Multica 里一个独立工作的单位——一条 bug、一个新功能、一项要做的事。每个 issue 有**标题**、**描述**（支持 Markdown）、**状态**、**优先级**、**分配人（assignee）**，可选地还能归入某个 **project**。如果你用过 Linear 或 Jira，它们是同类东西。
+Issue（工作项）是 AIPRO 里一个独立工作的单位——一条 bug、一个新功能、一项要做的事。每个 issue 有**标题**、**描述**（支持 Markdown）、**状态**、**优先级**、**分配人（assignee）**，可选地还能归入某个 **project**。如果你用过 Linear 或 Jira，它们是同类东西。
 
-**Multica 最大的特色是：issue 的分配人可以是人，也可以是 [智能体](/agents)**——这是下面先讲的第一件事。
+**AIPRO 最大的特色是：issue 的分配人可以是人，也可以是 [智能体](/agents)**——这是下面先讲的第一件事。
 
 ## 把 issue 分配给智能体
 
-把 issue [分配](/assigning-issues) 给某个智能体等于把这项工作交给它。智能体会**自动开工**——Multica 在几秒内入队一个 `task`，智能体在评论里汇报进展，并在执行过程中按约定更新 issue 状态（通常是 `todo` → `in_progress` → `in_review`）。和给同事派活的区别只在于：它不下线、不需要你提醒、7×24 可用。
+把 issue [分配](/assigning-issues) 给某个智能体等于把这项工作交给它。智能体会**自动开工**——AIPRO 在几秒内入队一个 `task`，智能体在评论里汇报进展，并在执行过程中按约定更新 issue 状态（通常是 `todo` → `in_progress` → `in_review`）。和给同事派活的区别只在于：它不下线、不需要你提醒、7×24 可用。
 
 <Callout type="info">
 智能体的身份、配置、运行位置详见 [智能体](/agents)。
@@ -21,7 +21,7 @@ Issue（工作项）是 Multica 里一个独立工作的单位——一条 bug�
 
 ## 状态
 
-Multica 提供七种状态。**任何状态可以直接改到任何状态**——Multica 不强加工作流，不会因为你从 `backlog` 直接跳到 `done` 就拦你。
+AIPRO 提供七种状态。**任何状态可以直接改到任何状态**——AIPRO 不强加工作流，不会因为你从 `backlog` 直接跳到 `done` 就拦你。
 
 | 状态 | 含义 |
 |---|---|
@@ -33,7 +33,7 @@ Multica 提供七种状态。**任何状态可以直接改到任何状态**—�
 | `blocked` | 被外部因素卡住 |
 | `cancelled` | 已取消 |
 
-把 issue 分配给智能体后，智能体开工时应把状态从 `backlog` / `todo` 推到 `in_progress`，交付工作后再推到 `in_review`。这些状态变更由智能体在运行中通过 Multica CLI 显式写入——`task` 开始或完成时，服务端**不会**自动改 issue 状态。`done` 通常留给人工确认，或由集成完成（例如带 close intent 的 PR merge）。你也可以随时手动改。
+把 issue 分配给智能体后，智能体开工时应把状态从 `backlog` / `todo` 推到 `in_progress`，交付工作后再推到 `in_review`。这些状态变更由智能体在运行中通过 AIPRO CLI 显式写入——`task` 开始或完成时，服务端**不会**自动改 issue 状态。`done` 通常留给人工确认，或由集成完成（例如带 close intent 的 PR merge）。你也可以随时手动改。
 
 ## 优先级
 

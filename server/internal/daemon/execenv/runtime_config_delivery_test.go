@@ -72,7 +72,7 @@ func TestBriefSurfaceDeliveryPolicy(t *testing.T) {
 			mustNot:  []string{"text-only"},
 		},
 		// IM surfaces are text-only. The upload command must not appear: it binds
-		// to a Multica chat reply, which an IM reply is not, so suggesting it
+		// to an AIPRO chat reply, which an IM reply is not, so suggesting it
 		// would have the agent upload a file and report it as delivered.
 		"chat_slack": {
 			mustHave: []string{"Slack conversation is text-only", "does NOT apply"},

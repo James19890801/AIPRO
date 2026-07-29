@@ -150,7 +150,7 @@ func (h *Handler) RegisterSlackBYO(w http.ResponseWriter, r *http.Request) {
 		case errors.Is(err, slack.ErrTeamOwnedByArchivedAgent):
 			writeError(w, http.StatusConflict, "this Slack app is connected to an archived agent in this workspace — restore that agent, or disconnect its bot, before connecting it here")
 		case errors.Is(err, slack.ErrTeamOwnedByAnotherWorkspace):
-			writeError(w, http.StatusConflict, "this Slack app is already connected to a different Multica workspace — disconnect it there before connecting it here")
+			writeError(w, http.StatusConflict, "this Slack app is already connected to a different AIPRO workspace — disconnect it there before connecting it here")
 		default:
 			// The dominant non-sentinel failure here is auth.test rejecting the
 			// pasted bot token (a user error), so guide the user to recheck the
@@ -231,7 +231,7 @@ type RedeemSlackBindingTokenResponse struct {
 }
 
 // RedeemSlackBindingToken (POST /api/slack/binding/redeem) binds the Slack user
-// id carried by the token to the logged-in Multica user. The redeemer's identity
+// id carried by the token to the logged-in AIPRO user. The redeemer's identity
 // comes from the session, not the token, so a stolen token cannot bind a Slack
 // id to an attacker's account. Failure modes map to distinct status codes:
 //   - 410 Gone:      token unknown / consumed / expired
@@ -266,7 +266,7 @@ func (h *Handler) RedeemSlackBindingToken(w http.ResponseWriter, r *http.Request
 		case errors.Is(err, slack.ErrBindingTokenInvalid):
 			writeError(w, http.StatusGone, "binding token invalid or expired")
 		case errors.Is(err, slack.ErrBindingAlreadyAssigned):
-			writeError(w, http.StatusConflict, "this Slack account is already bound to a different Multica user")
+			writeError(w, http.StatusConflict, "this Slack account is already bound to a different AIPRO user")
 		case errors.Is(err, slack.ErrBindingNotWorkspaceMember):
 			writeError(w, http.StatusForbidden, "binding refused (are you a workspace member?)")
 		default:

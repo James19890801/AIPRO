@@ -69,7 +69,7 @@ function makeDebugger(
 
 const frame = {
   functionName: "parseMarkdownChunked",
-  url: "file:///Applications/Multica.app/Contents/Resources/app.asar/out/renderer/assets/index-abc.js",
+  url: "file:///Applications/AIPRO.app/Contents/Resources/app.asar/out/renderer/assets/index-abc.js",
   location: { lineNumber: 412, columnNumber: 17 },
   // Present on every real frame; must never reach the payload.
   scopeChain: [{ type: "local", object: { objectId: "{secret}" } }],

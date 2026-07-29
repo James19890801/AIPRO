@@ -1,9 +1,9 @@
 {
   "name": "@multica/desktop",
-  "productName": "Multica",
+  "productName": "AIPRO",
   "version": "0.1.0",
   "private": true,
-  "description": "Multica Desktop — native desktop client for the Multica platform.",
+  "description": "AIPRO Desktop — native desktop client for the AIPRO platform.",
   "homepage": "https://multica.ai",
   "repository": {
     "type": "git",
@@ -11,7 +11,7 @@
     "directory": "apps/desktop"
   },
   "author": {
-    "name": "Multica",
+    "name": "AIPRO",
     "email": "support@multica.ai"
   },
   "license": "UNLICENSED",

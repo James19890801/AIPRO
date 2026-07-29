@@ -98,7 +98,7 @@ type CLIConfig struct {
 	// DisableAutoUpdate, when true, turns off the daemon's periodic CLI
 	// self-update poll. Only a single direction is persistable — the
 	// --no-auto-update flag is likewise one-way — because the env/default
-	// already resolves to enabled on Multica Cloud. Absent / false means
+	// already resolves to enabled on AIPRO Cloud. Absent / false means
 	// "let env/default decide". Resolution precedence:
 	// --no-auto-update flag, MULTICA_DAEMON_AUTO_UPDATE=false env, this
 	// field, cloud/self-host default.

@@ -1,11 +1,11 @@
 ---
 title: 桌面应用
-description: Multica Desktop 是什么、和 Web 有什么区别、什么时候值得用。
+description: AIPRO Desktop 是什么、和 Web 有什么区别、什么时候值得用。
 ---
 
 import { Callout } from "fumadocs-ui/components/callout";
 
-Multica Desktop 是原生桌面应用——macOS / Windows / Linux 三个平台。对它当前配置的环境来说，它和 Web 版连同一个后端、看到的数据完全一样。Desktop 默认使用 Multica Cloud；自部署实例可以通过本地运行时配置文件接入。它还给了几个 Web 做不到的能力：**[工作区](/workspaces) 独立的多标签页**、**自动启动 [守护进程](/daemon-runtimes)**、**一键升级**。
+AIPRO Desktop 是原生桌面应用——macOS / Windows / Linux 三个平台。对它当前配置的环境来说，它和 Web 版连同一个后端、看到的数据完全一样。Desktop 默认使用 AIPRO Cloud；自部署实例可以通过本地运行时配置文件接入。它还给了几个 Web 做不到的能力：**[工作区](/workspaces) 独立的多标签页**、**自动启动 [守护进程](/daemon-runtimes)**、**一键升级**。
 
 ## Desktop 和 Web 该用哪个
 
@@ -18,7 +18,7 @@ Multica Desktop 是原生桌面应用——macOS / Windows / Linux 三个平台�
 | 登录后的数据 | 完全一样 | 完全一样 |
 
 **选 Web**：临时用、在别人电脑上、不想装应用的场景。  
-**选 Desktop**：每天用 Multica、会同时操作多个工作区、不想自己管守护进程的场景。
+**选 Desktop**：每天用 AIPRO、会同时操作多个工作区、不想自己管守护进程的场景。
 
 ## 多 tab：工作区之间切换怎么表现
 
@@ -67,7 +67,7 @@ macOS 版本已经签名 + 公证，第一次打开不会有"未知开发者"的
 安装后第一次打开需要登录——和 Web 版一样的 email + 验证码流程。登录成功后 Desktop 自动把工作区列表同步下来。
 
 <Callout type="info">
-**Desktop 默认连接 Multica Cloud，但可以通过本地配置文件指向自部署实例。** 应用内仍然没有“连接自部署”的切换入口。Desktop 会在 renderer 启动前读取 `~/.multica/desktop.json`；如果这个文件不存在，就使用 Cloud 默认值。
+**Desktop 默认连接 AIPRO Cloud，但可以通过本地配置文件指向自部署实例。** 应用内仍然没有“连接自部署”的切换入口。Desktop 会在 renderer 启动前读取 `~/.multica/desktop.json`；如果这个文件不存在，就使用 Cloud 默认值。
 
 最小自部署配置：
 
@@ -92,7 +92,7 @@ macOS 版本已经签名 + 公证，第一次打开不会有"未知开发者"的
 如果 `desktop.json` 存在但内容无效，Desktop 会 fail closed，显示阻塞式配置错误，而不是悄悄回退到 Cloud。开发构建里，`electron-vite dev` 仍然优先使用 `VITE_API_URL` / `VITE_WS_URL` / `VITE_APP_URL`。Desktop 运行时自部署配置能力对应 [issue #1371](https://github.com/multica-ai/multica/issues/1371)。
 </Callout>
 
-## Windows Defender 把 Multica 报成病毒
+## Windows Defender 把 AIPRO 报成病毒
 
 **现象**：Windows 安全中心报出 `Trojan:Script/Wacatac.B!ml` 之类的威胁，并隔离 Desktop 安装目录里的某个文件。被隔离的通常是内置的 CLI，而不是应用主程序：
 
@@ -100,7 +100,7 @@ macOS 版本已经签名 + 公证，第一次打开不会有"未知开发者"的
 C:\Users\<你>\AppData\Local\Programs\@multicadesktop\resources\app.asar.unpacked\resources\bin\multica.exe
 ```
 
-**这是误报。** `!ml` 后缀表示这个结论来自 Defender 的机器学习启发式判断，而不是病毒特征库匹配。Multica 的 Windows 构建目前还没有做 Authenticode 代码签名，而一个刚发布、没有签名、又会拉起后台进程并建立网络连接的二进制，正好落在这类启发式最容易判可疑的画像上。所有 Windows 产物都由 GitHub Actions 从本仓库的公开源码构建。
+**这是误报。** `!ml` 后缀表示这个结论来自 Defender 的机器学习启发式判断，而不是病毒特征库匹配。AIPRO 的 Windows 构建目前还没有做 Authenticode 代码签名，而一个刚发布、没有签名、又会拉起后台进程并建立网络连接的二进制，正好落在这类启发式最容易判可疑的画像上。所有 Windows 产物都由 GitHub Actions 从本仓库的公开源码构建。
 
 **可以自己校验** —— 每个 GitHub release 都发布了覆盖全部 CLI 压缩包的 `checksums.txt`：
 
@@ -112,12 +112,12 @@ Get-FileHash .\multica-cli-<version>-windows-amd64.zip -Algorithm SHA256
 
 **怎么解决**：
 
-1. **把隔离的文件恢复回来** —— Windows 安全中心 → *病毒和威胁防护* → *保护历史记录* → 选中 Multica 那一条 → *操作* → *还原*。
+1. **把隔离的文件恢复回来** —— Windows 安全中心 → *病毒和威胁防护* → *保护历史记录* → 选中 AIPRO 那一条 → *操作* → *还原*。
 2. **加排除项**，避免再次被隔离 —— *病毒和威胁防护* → *管理设置* → *排除项* → *添加或删除排除项* → *文件夹*，两个都要加：
    - `%LOCALAPPDATA%\Programs\@multicadesktop`
-   - `%APPDATA%\Multica`
+   - `%APPDATA%\AIPRO`
 
-   两个路径缺一不可：内置 CLI 被删掉后，Desktop 会把替换版本下载到 `%APPDATA%\Multica\bin`，只排除安装目录的话，下载下来的副本还会再被隔离一次，陷入循环。
+   两个路径缺一不可：内置 CLI 被删掉后，Desktop 会把替换版本下载到 `%APPDATA%\AIPRO\bin`，只排除安装目录的话，下载下来的副本还会再被隔离一次，陷入循环。
 3. **把误报提交给微软** —— 在 [Microsoft Security Intelligence 文件提交页](https://www.microsoft.com/en-us/wdsi/filesubmission)选择 *Software developer* 和 *Incorrectly detected as malware*。这一步才是让检测对所有用户撤销的办法，一般几天内生效。
 
 <Callout type="warning">

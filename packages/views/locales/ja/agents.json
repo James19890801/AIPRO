@@ -40,7 +40,7 @@
   },
   "empty": {
     "title": "まだエージェントがいません",
-    "description": "チームメイトと同じように、エージェントを作成してイシューを割り当てましょう。ローカルエージェントは自分のマシンで、クラウドエージェントは Multica のランタイムで実行されます。"
+    "description": "チームメイトと同じように、エージェントを作成してイシューを割り当てましょう。ローカルエージェントは自分のマシンで、クラウドエージェントは AIPRO のランタイムで実行されます。"
   },
   "no_matches": {
     "title": "一致する結果なし",
@@ -373,14 +373,14 @@
       "save_failed_toast": "カスタム引数を保存できませんでした"
     },
     "mcp_config": {
-      "intro": "このエージェントが使用できる MCP Server を管理します。Multica 管理の Server とローカル Runtime から継承した Server は統合して使用されます。",
-      "managed_title": "Multica で管理",
-      "managed_hint": "このエージェント用に Multica に保存されます。Runtime MCP と統合され、同名の場合は Multica の設定が優先されます。",
-      "managed_empty": "Multica で管理されている MCP Server はありません。",
+      "intro": "このエージェントが使用できる MCP Server を管理します。AIPRO 管理の Server とローカル Runtime から継承した Server は統合して使用されます。",
+      "managed_title": "AIPRO で管理",
+      "managed_hint": "このエージェント用に AIPRO に保存されます。Runtime MCP と統合され、同名の場合は AIPRO の設定が優先されます。",
+      "managed_empty": "AIPRO で管理されている MCP Server はありません。",
       "add_action": "MCP を追加",
       "agent_disabled_badge": "エージェントで無効",
       "runtime_disabled_badge": "ランタイムで無効",
-      "runtime_overridden_badge": "Multica で上書き",
+      "runtime_overridden_badge": "AIPRO で上書き",
       "runtime_title": "ランタイムから継承",
       "runtime_hint": "{{runtime}} から自動検出し、タスク開始時にローカルで統合します。URL、ヘッダー、コマンド、環境変数はマシン外に送信されません。",
       "refresh_action": "更新",

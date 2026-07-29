@@ -51,11 +51,11 @@ export function LandingHeader({
             />
             <span
               className={cn(
-                "text-[18px] font-semibold tracking-[0.04em] lowercase sm:text-[20px]",
+                "text-[18px] font-semibold tracking-[0.04em] sm:text-[20px]",
                 variant === "dark" ? "text-white/92" : "text-[#0a0d12]",
               )}
             >
-              multica
+              AIPRO
             </span>
           </Link>
 

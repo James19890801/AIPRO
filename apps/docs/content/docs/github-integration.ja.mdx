@@ -15,9 +15,9 @@ import { Callout } from "fumadocs-ui/components/callout";
 |---|---|
 | **設定 → GitHub** | ワークスペースの admin には、マスタートグル、**Connect GitHub** ボタン、機能スイッチ（PR サイドバー、Co-authored-by、自動紐づけ）を備えた GitHub タブが表示されます。インストール後は GitHub タブに戻ります。 |
 | **イシューサイドバー → Pull requests** | このイシューに自動で紐づいたすべての PR が、タイトル、リポジトリ、状態（`Open` / `Draft` / `Merged` / `Closed`）、作成者とともに表示されます。行をクリックすると GitHub の該当 PR に移動します。 |
-| **Webhook（バックグラウンド）** | すべての `pull_request` イベントで、Multica は PR 行を upsert し、PR からイシュー識別子をスキャンして、紐づけ行を（再）構築します。冪等性があり、同じ delivery を再送しても変化はありません。 |
+| **Webhook（バックグラウンド）** | すべての `pull_request` イベントで、AIPRO は PR 行を upsert し、PR からイシュー識別子をスキャンして、紐づけ行を（再）構築します。冪等性があり、同じ delivery を再送しても変化はありません。 |
 | **マージ時のステータス自動変更** | PR が `merged` に遷移すると、まだ `Done` でも `Cancelled` でもない、紐づいたすべてのイシューが `Done` に移動します。ステータス変更は source `github_pr_merged` でタイムラインに記録されます。 |
-| **PR カード → CI とマージ可否** | 紐づいた各 PR について、Multica は認証済みの GitHub API スナップショットを取得し、その **CI ステータス**と**マージ可否**をカードにミラーリングします（下記の **PR カードに表示される内容** を参照）。 |
+| **PR カード → CI とマージ可否** | 紐づいた各 PR について、AIPRO は認証済みの GitHub API スナップショットを取得し、その **CI ステータス**と**マージ可否**をカードにミラーリングします（下記の **PR カードに表示される内容** を参照）。 |
 
 PR 自体の状態に加えて、この連携は紐づいた各 PR について、その **CI ステータス**（すべて成功、x 件が失敗（名前付き）、または x 件が実行中）と**マージ可否**（マージ可能、コンフリクトあり、blocked、behind）を、認証済みの GitHub API スナップショットから取得してミラーリングします。コミットやオープンな PR のないブランチ ref は引き続きモデル化されません。
 
@@ -63,15 +63,15 @@ PR をマージ**せずに**クローズした場合は、PR カードの状態�
 
 - **コミットメッセージ内の識別子** — ブランチ / タイトル / 本文のみがスキャンされます。`MUL-123: fix login` というタイトルのコミットは、同じ文字列が PR タイトルや本文にも現れない限り自動では紐づきません。
 - **PR コメント内の識別子** — PR 自体のメタデータのみがスキャンされ、後から付いた GitHub コメントは無視されます。
-- **App がインストールされていないリポジトリの PR** — App がなければ、Multica は webhook をまったく受け取りません。
-- **PR をイシューに手動で紐づける** — まだこのための UI はありません。チームの慣習で識別子を Multica が読まない場所に置いている場合は、PR タイトルや本文に追加してください。
+- **App がインストールされていないリポジトリの PR** — App がなければ、AIPRO は webhook をまったく受け取りません。
+- **PR をイシューに手動で紐づける** — まだこのための UI はありません。チームの慣習で識別子を AIPRO が読まない場所に置いている場合は、PR タイトルや本文に追加してください。
 
 ## 連携解除
 
 **設定 → GitHub** にはインストール一覧はありません — 既存のインストールは GitHub から直接管理します。
 
-- **GitHub から** — `https://github.com/settings/installations`（個人）または `https://github.com/organizations/<org>/settings/installations`（組織）で Multica GitHub App をアンインストールします。Multica は `installation.deleted` webhook を受け取ってリアルタイムで行を削除し、開いている Settings タブはリロードなしで更新されます。
-- **Multica 内部からの連携解除は admin 専用です** — GitHub タブの連携解除コントロールは、admin 以外のユーザーには非表示です。マスター GitHub スイッチがオフでも利用可能なままなので、admin はワンクリックで機能を無効化した後でも、古いインストールを取り消せます。
+- **GitHub から** — `https://github.com/settings/installations`（個人）または `https://github.com/organizations/<org>/settings/installations`（組織）で AIPRO GitHub App をアンインストールします。AIPRO は `installation.deleted` webhook を受け取ってリアルタイムで行を削除し、開いている Settings タブはリロードなしで更新されます。
+- **AIPRO 内部からの連携解除は admin 専用です** — GitHub タブの連携解除コントロールは、admin 以外のユーザーには非表示です。マスター GitHub スイッチがオフでも利用可能なままなので、admin はワンクリックで機能を無効化した後でも、古いインストールを取り消せます。
 
 連携解除後も、ミラーリングされた PR 行はデータベースに残り、過去のイシューサイドバーで何が紐づいていたかを引き続き表示しますが、そのインストールから新たに入ってくる webhook イベントは受理されなくなります。
 
@@ -79,11 +79,11 @@ PR をマージ**せずに**クローズした場合は、PR カードの状態�
 
 - **連携 / 連携解除**にはワークスペースの **owner または admin** が必要です。member にはカードの説明は見えますが、Connect ボタンは見えません。
 - イシューの **Pull requests** サイドバーは、そのイシューを閲覧できる誰にでも表示されます — イシュー詳細の他の部分と同じ権限です。
-- GitHub App は pull request、checks、commit statuses、メタデータへの**読み取り専用**アクセスを要求します。Multica はコミット、コメント、ステータスチェックを GitHub に書き戻すことはありません — PR カードに表示される CI ステータスとマージ可否は読み取り専用で取得され、書き込まれることはありません。
+- GitHub App は pull request、checks、commit statuses、メタデータへの**読み取り専用**アクセスを要求します。AIPRO はコミット、コメント、ステータスチェックを GitHub に書き戻すことはありません — PR カードに表示される CI ステータスとマージ可否は読み取り専用で取得され、書き込まれることはありません。
 
 ## セルフホストのセットアップ
 
-Multica Cloud で Multica を実行している場合、連携はすでに構成済みです — このセクションは飛ばしてください。
+AIPRO Cloud で AIPRO を実行している場合、連携はすでに構成済みです — このセクションは飛ばしてください。
 
 セルフホストの場合は、GitHub App を 1 つ作成し、サーバーを指すように設定し、環境変数を設定します。フロー全体は以下のとおりです。
 
@@ -98,13 +98,13 @@ Multica Cloud で Multica を実行している場合、連携はすでに構成
 
 | フィールド | 値 |
 |---|---|
-| **GitHub App name** | 見分けやすい名前、例: `Multica` または `Multica (staging)`。 |
-| **Homepage URL** | Multica フロントエンド、例: `https://multica.example.com`。 |
-| **Callback URL** | 空欄のままにしてください — Multica は OAuth ユーザー ID を使用しません。 |
+| **GitHub App name** | 見分けやすい名前、例: `AIPRO` または `AIPRO (staging)`。 |
+| **Homepage URL** | AIPRO フロントエンド、例: `https://multica.example.com`。 |
+| **Callback URL** | 空欄のままにしてください — AIPRO は OAuth ユーザー ID を使用しません。 |
 | **Setup URL** | `https://<api-host>/api/github/setup`。**「Redirect on update」をチェックしてください。** |
 | **Webhook → Active** | 有効。 |
 | **Webhook URL** | `https://<api-host>/api/webhooks/github`。 |
-| **Webhook secret** | 長いランダム文字列を生成してください（例: `openssl rand -hex 32`）。手順 2 で同じ値を Multica の env に貼り付けます。 |
+| **Webhook secret** | 長いランダム文字列を生成してください（例: `openssl rand -hex 32`）。手順 2 で同じ値を AIPRO の env に貼り付けます。 |
 | **Permissions → Repository → Pull requests** | **Read-only**。 |
 | **Permissions → Repository → Checks** | **Read-only** — PR カードの CI ステータスを支えます。 |
 | **Permissions → Repository → Commit statuses** | **Read-only** — CI ロールアップのうち従来の status context 側です。 |
@@ -126,7 +126,7 @@ Multica Cloud で Multica を実行している場合、連携はすでに構成
 - 先ほど生成した **webhook secret**（後で GitHub から読み戻すことはできません — 今すぐ保存してください）。
 
 <Callout type="warning">
-**Webhook secret ≠ Client secret。** App 設定ページには両方のフィールドが並んで配置されています。**Webhook secret** は `pull_request` の payload に署名する値で、Multica が必要とするものです。**Client secret** は OAuth 用で、この連携では使用しません。この 2 つを混同すると、すべての webhook delivery で紛らわしい `401 invalid signature` が発生します。
+**Webhook secret ≠ Client secret。** App 設定ページには両方のフィールドが並んで配置されています。**Webhook secret** は `pull_request` の payload に署名する値で、AIPRO が必要とするものです。**Client secret** は OAuth 用で、この連携では使用しません。この 2 つを混同すると、すべての webhook delivery で紛らわしい `401 invalid signature` が発生します。
 </Callout>
 
 ### 2. 環境変数を設定する
@@ -147,9 +147,9 @@ GITHUB_APP_PRIVATE_KEY=<BEGIN/END 行を含む完全な PEM ブロック>
 `GITHUB_APP_SLUG` と `GITHUB_WEBHOOK_SECRET` は連携を起動するために必須です。どちらかが欠けていると:
 
 - Settings の `Connect GitHub` が**無効**になり、「not configured」のヒントが表示されます。
-- `/api/webhooks/github` エンドポイントが **`503 github webhooks not configured`** を返します — Multica は secret なしでイベントを処理することを拒否し、すべての署名を黙って有効として扱うことはありません。
+- `/api/webhooks/github` エンドポイントが **`503 github webhooks not configured`** を返します — AIPRO は secret なしでイベントを処理することを拒否し、すべての署名を黙って有効として扱うことはありません。
 
-`GITHUB_APP_ID` と `GITHUB_APP_PRIVATE_KEY` は、**PR カードの CI ステータスとマージ可否**、および **Settings → Repositories → GitHub から選択**の両方に必要です。これらにより Multica は App として認証し（App JWT → installation token）、PR カードの GitHub API スナップショットを取得するとともに、metadata read のみに限定した短命 token で installation のリポジトリを一覧します。秘密鍵は App 設定ページの **Private keys → Generate a private key** で生成し、PEM ブロック全体（`-----BEGIN/END RSA PRIVATE KEY-----` の行を含む）を改行を保ったまま env 変数に貼り付けてください。これらがない場合、連携は**きれいに縮退**します: PR は引き続きミラーリングされ、イシューは引き続き自動で紐づき、マージ時に Done へ移動し、接続済みアカウント名も `installation.created` webhook から解決されます — ただし PR カードには CI やマージ状態が表示されず、リポジトリ参照も無効になります。
+`GITHUB_APP_ID` と `GITHUB_APP_PRIVATE_KEY` は、**PR カードの CI ステータスとマージ可否**、および **Settings → Repositories → GitHub から選択**の両方に必要です。これらにより AIPRO は App として認証し（App JWT → installation token）、PR カードの GitHub API スナップショットを取得するとともに、metadata read のみに限定した短命 token で installation のリポジトリを一覧します。秘密鍵は App 設定ページの **Private keys → Generate a private key** で生成し、PEM ブロック全体（`-----BEGIN/END RSA PRIVATE KEY-----` の行を含む）を改行を保ったまま env 変数に貼り付けてください。これらがない場合、連携は**きれいに縮退**します: PR は引き続きミラーリングされ、イシューは引き続き自動で紐づき、マージ時に Done へ移動し、接続済みアカウント名も `installation.created` webhook から解決されます — ただし PR カードには CI やマージ状態が表示されず、リポジトリ参照も無効になります。
 
 `FRONTEND_ORIGIN` も設定されている必要があります（どのプロダクションのセルフホストでもすでに設定されています）。インストール後、setup コールバックがユーザーを `<FRONTEND_ORIGIN>/settings?tab=github` に戻します。
 
@@ -167,7 +167,7 @@ make migrate-up
 
 ### 4. UI から連携する
 
-Multica で:
+AIPRO で:
 
 1. owner または admin 権限で **設定 → GitHub** を開きます。
 2. **Connect GitHub** をクリックします。GitHub が新しいタブで開きます。

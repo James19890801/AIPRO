@@ -1,11 +1,11 @@
 ---
 title: 移动 App（iOS）
-description: 在自己的 iPhone 上自助 build 开源版 Multica iOS app —— 暂未上 App Store。
+description: 在自己的 iPhone 上自助 build 开源版 AIPRO iOS app —— 暂未上 App Store。
 ---
 
 import { Callout } from "fumadocs-ui/components/callout";
 
-Multica iOS 客户端开源,跟 web、desktop、后端一起放在[主仓库](https://github.com/multica-ai/multica)里。目前没上 App Store —— 在那之前,想用的人自己从源码 build 一份。首次 build 约 10–20 分钟,之后每次约 2 分钟,连接的是 [multica.ai](https://multica.ai) 同一个后端,所以你现有账号直接能登。
+AIPRO iOS 客户端开源,跟 web、desktop、后端一起放在[主仓库](https://github.com/multica-ai/multica)里。目前没上 App Store —— 在那之前,想用的人自己从源码 build 一份。首次 build 约 10–20 分钟,之后每次约 2 分钟,连接的是 [multica.ai](https://multica.ai) 同一个后端,所以你现有账号直接能登。
 
 <Callout type="info">
 本页是给**个人使用者**看的。如果你是要开发这个 app,请看仓库里的 [`apps/mobile/README.md`](https://github.com/multica-ai/multica/blob/main/apps/mobile/README.md) —— 那里覆盖 dev / staging 变体和完整脚本表。
@@ -16,7 +16,7 @@ Multica iOS 客户端开源,跟 web、desktop、后端一起放在[主仓库](ht
 - 一台装了 Xcode 的 **Mac**(Xcode 在 App Store 免费下载)。
 - 一个免费的 **Apple ID**,在 Xcode → Settings → Accounts 里加进去。付费的 Apple Developer Program 账号是可选的 —— 只把 7 天签名期延到 1 年,见下方[7 天签名限制](#7-天签名限制)。
 - 一台通过 USB 线连接的 **iPhone**,并打开 [Developer Mode](https://docs.expo.dev/guides/ios-developer-mode/)(设置 → 隐私与安全性 → 开发者模式)。
-- Multica 源码已 clone:
+- AIPRO 源码已 clone:
 
   ```bash
   git clone https://github.com/multica-ai/multica.git
@@ -48,7 +48,7 @@ Xcode 会用你 Apple ID 自动持有的"Personal Team"来签名 —— 这个 t
 
 ## 更新
 
-暂时没有自动更新。Multica 代码库前进时,你 pull 然后重 build:
+暂时没有自动更新。AIPRO 代码库前进时,你 pull 然后重 build:
 
 ```bash
 git pull
@@ -60,7 +60,7 @@ pnpm ios:mobile:device:prod:release
 
 ## 为什么还没上 App Store
 
-iOS app 还在快速迭代 —— 团队目前更倾向于"先发再改",而不是 App Store 审核周期。下一步比较可能是 TestFlight 内测,然后才是正式上架。在那之前,上面的自助 build 是 iOS 上用 Multica 的唯一方式。
+iOS app 还在快速迭代 —— 团队目前更倾向于"先发再改",而不是 App Store 审核周期。下一步比较可能是 TestFlight 内测,然后才是正式上架。在那之前,上面的自助 build 是 iOS 上用 AIPRO 的唯一方式。
 
 想第一时间知道 TestFlight 开放的话,watch 一下 [GitHub 仓库](https://github.com/multica-ai/multica)。
 

@@ -154,7 +154,7 @@ type RenewPATResponse struct {
 //
 // Only mul_ PATs may be renewed: a cookie/JWT session has no PAT row to
 // extend, and an mat_ task token is single-purpose and short-lived. mcn_
-// cloud-node PATs are owned by Multica Cloud Fleet, not us — we don't even
+// cloud-node PATs are owned by AIPRO Cloud Fleet, not us — we don't even
 // see the expiry locally.
 func (h *Handler) RenewCurrentPersonalAccessToken(w http.ResponseWriter, r *http.Request) {
 	userID, ok := requireUserID(w, r)

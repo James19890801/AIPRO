@@ -97,7 +97,7 @@ type LarkOutcomeReplier struct {
 	log          *slog.Logger
 }
 
-// OutcomeReplierConfig wires the production replier. AppURL is the Multica web
+// OutcomeReplierConfig wires the production replier. AppURL is the AIPRO web
 // app host the user clicks into to redeem the binding token or open an issue
 // (e.g. https://multica.example). It comes from MULTICA_APP_URL and is
 // intentionally separate from MULTICA_PUBLIC_URL, which is the backend/API
@@ -146,7 +146,7 @@ func NewLarkOutcomeReplier(cfg OutcomeReplierConfig) OutcomeReplier {
 		queries:      cfg.Queries,
 		appURL:       strings.TrimRight(cfg.AppURL, "/"),
 		bindingPath:  bindingPath,
-		noticeHeader: "Multica",
+		noticeHeader: "AIPRO",
 		log:          log,
 	}
 }
@@ -232,7 +232,7 @@ func (r *LarkOutcomeReplier) sendBindingPrompt(ctx context.Context, inst Install
 // as a plain text message. We deliberately send text rather than an
 // interactive card so the confirmation flows inline with the rest of
 // the Lark conversation — consistent with how chat replies render
-// after MUL-2671's plain-text refactor. The link to Multica is
+// after MUL-2671's plain-text refactor. The link to AIPRO is
 // included on its own line so Lark's auto-linker turns it into a
 // tappable URL.
 func (r *LarkOutcomeReplier) sendIssueCreated(ctx context.Context, inst Installation, msg InboundMessage, res DispatchResult) error {

@@ -1,11 +1,11 @@
 ---
 title: 认证与令牌
-description: Multica 有三种令牌——浏览器、CLI、守护进程各用一种。什么场景用哪种。
+description: AIPRO 有三种令牌——浏览器、CLI、守护进程各用一种。什么场景用哪种。
 ---
 
 import { Callout } from "fumadocs-ui/components/callout";
 
-Multica 有三种令牌，对应三种使用场景：浏览器 Web UI、命令行 / 脚本、守护进程（daemon）。三种都代表同一个你，但作用域和有效期不同。
+AIPRO 有三种令牌，对应三种使用场景：浏览器 Web UI、命令行 / 脚本、守护进程（daemon）。三种都代表同一个你，但作用域和有效期不同。
 
 ## 三种令牌
 
@@ -55,7 +55,7 @@ Multica 有三种令牌，对应三种使用场景：浏览器 Web UI、命令�
 <Callout type="warning">
 **PAT 创建时完整内容只显示一次。** 刷新页面或关闭对话框之后就看不到了。
 
-Multica 在数据库里只保存 PAT 的哈希值——服务端也查不回来。创建时**立即复制保存**。丢了只能撤销后重新创建。
+AIPRO 在数据库里只保存 PAT 的哈希值——服务端也查不回来。创建时**立即复制保存**。丢了只能撤销后重新创建。
 </Callout>
 
 **查看**已签发的 PAT 列表（名字、创建时间、最后使用时间，**不含**完整令牌）：Settings → Personal Access Tokens。

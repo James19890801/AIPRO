@@ -87,7 +87,7 @@ func isRuntimeNotFoundError(err error) bool {
 	return strings.Contains(strings.ToLower(reqErr.Body), "runtime not found")
 }
 
-// Client handles HTTP communication with the Multica server daemon API.
+// Client handles HTTP communication with the AIPRO server daemon API.
 type Client struct {
 	baseURL string
 	token   string

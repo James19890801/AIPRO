@@ -94,7 +94,7 @@ func TestPreparationHelperRoundTripsProjectResources(t *testing.T) {
 					ID:           "resource-helper-project-resource",
 					ResourceType: "github_repo",
 					ResourceRef:  json.RawMessage(`{"url":"https://github.com/multica-ai/multica"}`),
-					Label:        "Multica",
+					Label:        "AIPRO",
 				},
 			},
 		},
@@ -127,7 +127,7 @@ func TestPreparationHelperRoundTripsProjectResources(t *testing.T) {
 	if resource.ID != "resource-helper-project-resource" ||
 		resource.ResourceType != "github_repo" ||
 		ref.URL != "https://github.com/multica-ai/multica" ||
-		resource.Label != "Multica" {
+		resource.Label != "AIPRO" {
 		t.Fatalf("project resource = %#v, want all fields preserved", resource)
 	}
 }

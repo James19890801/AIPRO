@@ -1680,7 +1680,7 @@ SELECT EXISTS (
 // batch OWNER id (chat_input_task_id, which auto-retry clones inherit), not
 // necessarily the task's own id. The cancel restore-delete and the
 // empty-completion silent-drop both gate on this — a channel sender has no
-// Multica composer for a restored draft, and the no_response fallback body
+// AIPRO composer for a restored draft, and the no_response fallback body
 // must never be pushed to an external channel.
 func (q *Queries) TaskHasChannelIngestedMessages(ctx context.Context, taskID pgtype.UUID) (bool, error) {
 	row := q.db.QueryRow(ctx, taskHasChannelIngestedMessages, taskID)

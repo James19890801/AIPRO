@@ -32,7 +32,7 @@ import (
 // of the raw one-liner the user typed. Because creation is asynchronous, the
 // command replies with a PRIVATE (ephemeral) acknowledgement via the command's
 // response_url — there is no issue number to hand back yet — and the agent's
-// completion surfaces to the invoker as a Multica inbox notification through the
+// completion surfaces to the invoker as an AIPRO inbox notification through the
 // shared quick-create completion path. It starts no chat session / chat run.
 //
 // The installation routing and identity + membership checks mirror the message
@@ -45,11 +45,11 @@ const issueSlashCommand = "/issue"
 // User-facing ephemeral replies. Kept terse; only the invoker sees them.
 const (
 	slashUsageText           = "Tell me what to file, e.g. `/issue the login button does nothing on Safari`."
-	slashQueuedText          = "✅ On it — I'm turning that into an issue. You'll get a Multica notification when it's ready."
-	slashNotMemberText       = "You're not a member of this Multica workspace, so I can't file an issue for you."
-	slashLinkAccountFallback = "Link your Slack account to Multica first, then try `/issue` again."
+	slashQueuedText          = "✅ On it — I'm turning that into an issue. You'll get an AIPRO notification when it's ready."
+	slashNotMemberText       = "You're not a member of this AIPRO workspace, so I can't file an issue for you."
+	slashLinkAccountFallback = "Link your Slack account to AIPRO first, then try `/issue` again."
 	slashInternalErrorText   = "⚠️ Something went wrong creating the issue. Please try again."
-	slashDisabledText        = "This Slack app isn't connected to Multica (or was disconnected). Ask a workspace admin to reconnect it."
+	slashDisabledText        = "This Slack app isn't connected to AIPRO (or was disconnected). Ask a workspace admin to reconnect it."
 )
 
 // slashQueries is the narrow slice of generated queries the slash-command
@@ -230,7 +230,7 @@ func (p *SlashCommandProcessor) resolveInstallation(ctx context.Context, appID, 
 	}, nil
 }
 
-// resolveUser maps the Slack user id to the bound Multica user, re-checking
+// resolveUser maps the Slack user id to the bound AIPRO user, re-checking
 // workspace membership (no binding→member FK). Returns engine.ErrSenderUnbound
 // or engine.ErrSenderNotMember for the product cases.
 func (p *SlashCommandProcessor) resolveUser(ctx context.Context, inst engine.ResolvedInstallation, slackUserID string) (pgtype.UUID, error) {
@@ -272,6 +272,6 @@ func (p *SlashCommandProcessor) bindingText(ctx context.Context, inst engine.Res
 	bindURL := p.appURL + p.bindingPath + "?token=" + url.QueryEscape(token.Raw)
 	// Wrap the URL as an explicit Slack link so the base64url token's `_`/`-`
 	// are not mangled by mrkdwn (same reasoning as the replier).
-	return "👋 To file issues, link your Slack account to Multica: <" +
+	return "👋 To file issues, link your Slack account to AIPRO: <" +
 		bindURL + "|link your account>\n(This link expires in 15 minutes.)"
 }

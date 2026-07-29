@@ -1,18 +1,18 @@
 ---
 title: 守护进程与运行时
-description: 智能体不在 Multica 服务器上运行——它们跑在你自己的机器上。
+description: 智能体不在 AIPRO 服务器上运行——它们跑在你自己的机器上。
 ---
 
 import { Callout } from "fumadocs-ui/components/callout";
 import { Mermaid } from "@/components/mermaid";
 
-在 Multica 里，[智能体](/agents) **不**在我们的服务器上运行——它们跑在你自己的机器上，由一个叫**守护进程**（daemon）的小程序调用本地安装的 [AI 编程工具](/providers)。Multica 服务器只做协调：存 [issue](/issues)、排 [任务](/tasks)、派发给正确的**运行时**（runtime = 守护进程 × 一款 AI 编程工具）。
+在 AIPRO 里，[智能体](/agents) **不**在我们的服务器上运行——它们跑在你自己的机器上，由一个叫**守护进程**（daemon）的小程序调用本地安装的 [AI 编程工具](/providers)。AIPRO 服务器只做协调：存 [issue](/issues)、排 [任务](/tasks)、派发给正确的**运行时**（runtime = 守护进程 × 一款 AI 编程工具）。
 
-这个结构带来 Multica 和 Linear / Jira 最大的差别：**你的 API 密钥、工具链、代码目录都留在本地**，Multica 服务器一个都看不到。"我的智能体不工作"类问题几乎都是本地问题——守护进程没启动、某款 AI 工具没装、密钥过期——请先从本地查起；定位指引见 [故障排查](/troubleshooting)。
+这个结构带来 AIPRO 和 Linear / Jira 最大的差别：**你的 API 密钥、工具链、代码目录都留在本地**，AIPRO 服务器一个都看不到。"我的智能体不工作"类问题几乎都是本地问题——守护进程没启动、某款 AI 工具没装、密钥过期——请先从本地查起；定位指引见 [故障排查](/troubleshooting)。
 
 ## 启动守护进程
 
-守护进程是 Multica CLI 的一部分。装好 [Multica CLI](/cli) 后，在自己机器上跑：
+守护进程是 AIPRO CLI 的一部分。装好 [AIPRO CLI](/cli) 后，在自己机器上跑：
 
 ```bash
 multica daemon start
@@ -41,7 +41,7 @@ multica daemon start
 
 ## 为什么一台机器会有多个运行时
 
-运行时不是一个服务器，也不是一个容器——它是「**守护进程 × 一款 AI 编程工具**」的组合。举例：你在一台 MacBook 上启动守护进程，本机装了 Claude Code 和 Codex；你是两个工作区的成员。那么 Multica 会注册 4 个运行时：
+运行时不是一个服务器，也不是一个容器——它是「**守护进程 × 一款 AI 编程工具**」的组合。举例：你在一台 MacBook 上启动守护进程，本机装了 Claude Code 和 Codex；你是两个工作区的成员。那么 AIPRO 会注册 4 个运行时：
 
 <Mermaid chart={`
 graph TD
@@ -56,18 +56,18 @@ graph TD
 
 - **一个守护进程可以对应多个运行时**——装了多款工具、加入了多个工作区，每个组合就各一个
 - **同一个守护进程在同一个工作区同一款工具上只会有一条运行时**——重启守护进程不会产生重复记录
-- Multica 界面的 **Runtimes** 页面列的就是这些行
+- AIPRO 界面的 **Runtimes** 页面列的就是这些行
 
 ## 自定义运行时配置
 
-内置 provider 探测覆盖常见工具；如果团队的 AI CLI 兼容 Multica 已支持的协议族、但需要不同的启动命令，可以定义**自定义运行时配置（custom runtime profile）**。常见场景包括：给 Codex 套一层团队内部 wrapper、固定使用某个版本的可执行文件，或者为团队 CLI 预设模型参数。
+内置 provider 探测覆盖常见工具；如果团队的 AI CLI 兼容 AIPRO 已支持的协议族、但需要不同的启动命令，可以定义**自定义运行时配置（custom runtime profile）**。常见场景包括：给 Codex 套一层团队内部 wrapper、固定使用某个版本的可执行文件，或者为团队 CLI 预设模型参数。
 
 如果只是按默认命令使用 Claude Code、Codex、Kimi 或其他内置 provider，不需要创建自定义配置；守护进程会自动探测它们。
 
 ### 创建前确认
 
-- 至少在一台运行 Multica 守护进程的机器上安装好自定义命令，并确认同一条命令能在这台机器的终端中运行。
-- 确认这个工具实现了界面中某一种基础协议。选择协议族只是告诉 Multica 如何与进程通信，并不能让不兼容的 CLI 自动变得兼容。
+- 至少在一台运行 AIPRO 守护进程的机器上安装好自定义命令，并确认同一条命令能在这台机器的终端中运行。
+- 确认这个工具实现了界面中某一种基础协议。选择协议族只是告诉 AIPRO 如何与进程通信，并不能让不兼容的 CLI 自动变得兼容。
 - 只有工作区所有者或管理员可以创建、编辑和删除自定义运行时配置。
 
 ### 从 Runtimes 界面创建
@@ -95,7 +95,7 @@ multica runtime profile delete <profile-id>
 
 内置和自定义运行时都显示在同一份机器列表里。打开自定义运行时所在行的操作菜单，即可编辑或删除配置。删除配置后，各机器上由它注册的运行时实例会在守护进程同步后移除；如果仍有智能体依赖它，删除操作可能会被阻止。
 
-这里填写的是 argv 风格命令，不是 shell 字符串。Multica 存的是可执行文件名和固定参数，守护进程会直接用 `exec.Command(command_name, fixed_args...)` 启动。支持普通参数、引号和反斜杠转义；不支持管道、重定向、`&&`、`;`、反引号、`$VAR` / `$(...)` 展开。需要 shell 行为时，用 wrapper script 包一层。
+这里填写的是 argv 风格命令，不是 shell 字符串。AIPRO 存的是可执行文件名和固定参数，守护进程会直接用 `exec.Command(command_name, fixed_args...)` 启动。支持普通参数、引号和反斜杠转义；不支持管道、重定向、`&&`、`;`、反引号、`$VAR` / `$(...)` 展开。需要 shell 行为时，用 wrapper script 包一层。
 目前命令和参数的解析入口在 Runtimes UI；CLI 的 profile 命令负责管理 profile 记录和本机路径覆盖。
 
 如果桌面应用拉起的守护进程找不到你在终端里能运行的命令，可以在这台机器上固定绝对路径：
@@ -108,12 +108,12 @@ multica runtime profile unset-path <profile-id>
 修改 profile 的命令或参数后，已开始的任务仍使用启动时的参数；守护进程重新注册后，新领取的任务才会使用新配置。混合版本部署时，建议先升级 server，再逐步升级 daemon：`fixed_args` 的录入在 server 侧 Runtimes UI，`failed_profiles` 注册报告也由 server 展示。旧组件可能会忽略自己不认识的字段，而不是明确报错；先升 server 能让 rollout 更可观察。
 
 <Callout type="info">
-**云端运行时即将开放**，目前处于等待名单阶段。上线后，你无需在本地运行守护进程，即可在 Multica Cloud 上直接执行智能体任务。在 [下载页面](https://multica.ai/download) 登记邮箱以获取通知。
+**云端运行时即将开放**，目前处于等待名单阶段。上线后，你无需在本地运行守护进程，即可在 AIPRO Cloud 上直接执行智能体任务。在 [下载页面](https://multica.ai/download) 登记邮箱以获取通知。
 </Callout>
 
 ## 运行时什么时候被判定为离线
 
-Multica 用心跳判断运行时是否在线。三个关键数字：
+AIPRO 用心跳判断运行时是否在线。三个关键数字：
 
 | 事件 | 阈值 |
 |---|---|
@@ -124,12 +124,12 @@ Multica 用心跳判断运行时是否在线。三个关键数字：
 失联不是永久的——守护进程只要再次发出心跳就立刻回到在线，运行时记录也会保留。重启守护进程不会丢运行时。
 
 <Callout type="warning">
-**失联的运行时上正在跑的执行任务会被标记为失败**（失败原因 `runtime_offline`）。对可重试的来源（issue、chat），Multica 会自动重新排队；Autopilots 触发的任务不自动重试。详见 [执行任务 → 哪些失败会自动重试](/tasks#哪些失败会自动重试哪些不会)。
+**失联的运行时上正在跑的执行任务会被标记为失败**（失败原因 `runtime_offline`）。对可重试的来源（issue、chat），AIPRO 会自动重新排队；Autopilots 触发的任务不自动重试。详见 [执行任务 → 哪些失败会自动重试](/tasks#哪些失败会自动重试哪些不会)。
 </Callout>
 
 ## 一次能并发跑多少任务
 
-Multica 对并发有两层限额：
+AIPRO 对并发有两层限额：
 
 - **守护进程层**：默认 **20 个执行任务并发**（环境变量 `MULTICA_DAEMON_MAX_CONCURRENT_TASKS` 可调）
 - **智能体层**：每个智能体默认 **6 个执行任务并发**（智能体配置里改）
@@ -150,7 +150,7 @@ Multica 对并发有两层限额：
 
 1. 跑 `multica daemon status`，确认守护进程在运行且在线
 2. 跑 `multica daemon logs -f`，看是否有错误
-3. 去 Multica 界面的 **Runtimes** 页面，确认你的运行时显示「在线」
+3. 去 AIPRO 界面的 **Runtimes** 页面，确认你的运行时显示「在线」
 
 更多场景见 [Troubleshooting](/troubleshooting)。
 

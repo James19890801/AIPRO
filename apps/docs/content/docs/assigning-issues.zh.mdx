@@ -5,7 +5,7 @@ description: 把 issue 交给智能体，它作为正式负责人一直工作到
 
 import { Callout } from "fumadocs-ui/components/callout";
 
-把 [issue](/issues) 分配给 [智能体](/agents)，它会作为**正式负责人**一直工作到结束——能读到 issue 的完整上下文（描述 + 所有 [评论](/comments)），也能改状态、发评论、改字段。这是 Multica 四种触发方式里**最常见也最"重"**的一种。同样的流程也接受 [小队（squad）](/squads) 作为 assignee——这种情况下 Multica 会触发小队的**队长智能体**。
+把 [issue](/issues) 分配给 [智能体](/agents)，它会作为**正式负责人**一直工作到结束——能读到 issue 的完整上下文（描述 + 所有 [评论](/comments)），也能改状态、发评论、改字段。这是 AIPRO 四种触发方式里**最常见也最"重"**的一种。同样的流程也接受 [小队（squad）](/squads) 作为 assignee——这种情况下 AIPRO 会触发小队的**队长智能体**。
 
 | 方式 | 何时用 | 改 issue | 上下文 | 优先级 | 自动重试 |
 |---|---|---|---|---|---|
@@ -45,18 +45,18 @@ multica issue assign MUL-42 --unassign
 
 ## 分配之后会发生什么
 
-非 Backlog 的 issue 分配给智能体之后，Multica 会立刻在后台做以下事情：
+非 Backlog 的 issue 分配给智能体之后，AIPRO 会立刻在后台做以下事情：
 
 1. 入队一个 `queued` 状态的 `task`，优先级继承自 issue，路由到该智能体所在的运行时
 2. 该智能体的守护进程下次轮询时把 `task` 领走，状态变成 `dispatched`
 3. 智能体开始执行，`task` 转成 `running`；完成后转成 `completed` / `failed`
 4. 执行过程中智能体应按约定管理 issue 状态（通常是 `todo` → `in_progress`，交付后再到 `in_review`）、发评论、改字段——这些动作以智能体的身份出现。`task` 生命周期和 issue 状态是分开的：`task` 完成本身不会自动改 issue 状态
 
-当 assignee 是 [小队](/squads) 时，同样的状态约定适用：Multica 入队的是**队长**，队长首次接单时应把父 issue 推到 `in_progress`，并在成员干活期间保持该状态。只有整体目标达成后，队长才把父 issue 推到 `in_review`——第一次成功分发不等于完成。
+当 assignee 是 [小队](/squads) 时，同样的状态约定适用：AIPRO 入队的是**队长**，队长首次接单时应把父 issue 推到 `in_progress`，并在成员干活期间保持该状态。只有整体目标达成后，队长才把父 issue 推到 `in_review`——第一次成功分发不等于完成。
 
-**如果智能体离线**，`task` 会在队列里等——**5 分钟没被领走就超时失败**，失败原因 `runtime_offline`。对可重试的来源（分配、@ 提及、对话），Multica 会自动重新排队；完整重试规则见 [**执行任务**](/tasks)。
+**如果智能体离线**，`task` 会在队列里等——**5 分钟没被领走就超时失败**，失败原因 `runtime_offline`。对可重试的来源（分配、@ 提及、对话），AIPRO 会自动重新排队；完整重试规则见 [**执行任务**](/tasks)。
 
-分配还会自动把这个智能体加进 issue 的订阅列表——但 Multica 里**智能体不接收 inbox 通知**（只有成员收）。这个订阅只是内部 bookkeeping，用户侧没有可见的副作用。
+分配还会自动把这个智能体加进 issue 的订阅列表——但 AIPRO 里**智能体不接收 inbox 通知**（只有成员收）。这个订阅只是内部 bookkeeping，用户侧没有可见的副作用。
 
 ## 换分配人或取消分配
 

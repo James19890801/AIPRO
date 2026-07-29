@@ -2074,7 +2074,7 @@ func (h *Handler) buildClaimedTaskResponse(r *http.Request, task *db.AgentTaskQu
 				}
 			}
 			// Flag a channel-backed session so the daemon makes the agent aware it
-			// is operating inside an IM conversation and not the Multica web app
+			// is operating inside an IM conversation and not the AIPRO web app
 			// (MUL-3871). Empty for a web-only chat session.
 			//
 			// Every registered channel type is probed, not just Slack: a Feishu

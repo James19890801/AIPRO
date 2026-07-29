@@ -17,7 +17,7 @@ import { Callout } from "fumadocs-ui/components/callout";
 | **Issue 详情侧栏 → Pull requests** | 列出所有自动关联到该 issue 的 PR，含标题、仓库、状态（`Open` / `Draft` / `Merged` / `Closed`）和作者。点一行跳到 GitHub。 |
 | **Webhook（后台）** | 每次 `pull_request` 事件触发：upsert PR 行 → 扫描里面的 issue 编号 →（重新）建立 link。幂等——重投 delivery 不会产生重复记录。 |
 | **Merge 自动改 status** | PR 转 `merged` 时，所有已关联且状态不是 `Done` / `Cancelled` 的 issue 会被推到 `Done`。时间线里以 source 为 `github_pr_merged` 记录。 |
-| **PR 卡片 → CI 与可合并性** | 对每个关联的 PR，Multica 从 GitHub API 拉取一份经鉴权的快照，把它的 **CI 状态**和**可合并性**镜像到卡片上（见下方 **PR 卡片展示什么**）。 |
+| **PR 卡片 → CI 与可合并性** | 对每个关联的 PR，AIPRO 从 GitHub API 拉取一份经鉴权的快照，把它的 **CI 状态**和**可合并性**镜像到卡片上（见下方 **PR 卡片展示什么**）。 |
 
 除了 PR 自身的状态，集成还会为每个关联的 PR 镜像它的 **CI 状态**（全部通过、x 个失败并点名、或 x 个进行中）和**可合并性**（可合并、有冲突、blocked、behind），数据来自一份经鉴权的 GitHub API 快照。Commit、没开 PR 的分支仍然不入库。
 
@@ -39,7 +39,7 @@ import { Callout } from "fumadocs-ui/components/callout";
 - 每个工作区各自镜像 PR，并按**自己的** [issue 前缀](/workspaces) 和 GitHub 功能开关做自动关联。一个同时引用 `MUL-1` 和 `ENG-2` 的 PR，会在前缀为 `MUL` 的工作区关联 `MUL-1`、在前缀为 `ENG` 的工作区关联 `ENG-2`，两边互不可见对方的 issue。
 - 从某个工作区断开连接，只会让**该**工作区停止接收事件，其它工作区照常工作。
 
-仓库范围由你授予 GitHub App 的权限决定（全部仓库或指定子集）。在工作区连接这个 installation 本身就是一次订阅——Multica 里不需要再单独逐仓库勾选。
+仓库范围由你授予 GitHub App 的权限决定（全部仓库或指定子集）。在工作区连接这个 installation 本身就是一次订阅——AIPRO 里不需要再单独逐仓库勾选。
 
 <Callout type="warning">
 **升级 self-host 部署时注意：** 事件投递以 GitHub 连接为准，而不是工作区的代码仓库列表。如果某个工作区之前是在**没有**连接 GitHub 的情况下、仅靠代码仓库列表里登记该仓库来接收 PR 事件，升级后它将不再收到事件。要恢复投递，需在该工作区的 **Settings → GitHub** 里**连接同一个 GitHub installation**。
@@ -66,7 +66,7 @@ PR 的 `merged` 字段翻成 `true` 时，逐个评估关联的 issue：
 | `cancelled` | **不变**——cancelled 是用户明确放弃工作的信号，集成不覆盖 |
 | 其他（`todo` / `in_progress` / `in_review` / `blocked` / `backlog`）| 转成 `done` |
 
-PR **关闭但没合并**——只更新 PR 卡片的状态为 `Closed`，issue 状态不变。"关闭但不合并"语义因团队而异，Multica 不替用户做决定。
+PR **关闭但没合并**——只更新 PR 卡片的状态为 `Closed`，issue 状态不变。"关闭但不合并"语义因团队而异，AIPRO 不替用户做决定。
 
 <Callout type="info">
 状态变更的 actor 是 `system`。订阅了该 issue 的成员会收到 inbox 通知，和成员手动改状态时一致。
@@ -76,15 +76,15 @@ PR **关闭但没合并**——只更新 PR 卡片的状态为 `Closed`，issue 
 
 - **Commit message 里的编号**——只扫 PR 的分支 / 标题 / 正文。一个 commit message 写 `MUL-123: fix login` 不会触发关联，除非同样的字符串也出现在 PR 标题或正文里
 - **PR 评论里的编号**——只扫 PR 自己的元数据，后续的 GitHub comment 不读
-- **App 没安装的仓库里的 PR**——没 App，Multica 收不到 webhook
-- **手动把 PR 关联到 issue**——暂时没有这个 UI。如果你们的约定把编号放到 Multica 不扫的地方，请改放到 PR 标题或正文里
+- **App 没安装的仓库里的 PR**——没 App，AIPRO 收不到 webhook
+- **手动把 PR 关联到 issue**——暂时没有这个 UI。如果你们的约定把编号放到 AIPRO 不扫的地方，请改放到 PR 标题或正文里
 
 ## 断开连接
 
 **Settings → GitHub** 里没有 installation 列表——现有 installation 直接到 GitHub 上管理：
 
-- **从 GitHub 卸载** —— 个人在 `https://github.com/settings/installations`、组织在 `https://github.com/organizations/<org>/settings/installations` 卸载 Multica App。Multica 收到 `installation.deleted` webhook 后立刻删行；任何已打开的 Settings tab 实时更新，不用刷新
-- **Multica 这边的断开是 admin only** —— GitHub tab 上的 Disconnect 控件对非 admin 不显示；主开关关掉时 Disconnect 仍然可用，方便 admin 一键关闭功能后再单独清理已连接的 installation
+- **从 GitHub 卸载** —— 个人在 `https://github.com/settings/installations`、组织在 `https://github.com/organizations/<org>/settings/installations` 卸载 AIPRO App。AIPRO 收到 `installation.deleted` webhook 后立刻删行；任何已打开的 Settings tab 实时更新，不用刷新
+- **AIPRO 这边的断开是 admin only** —— GitHub tab 上的 Disconnect 控件对非 admin 不显示；主开关关掉时 Disconnect 仍然可用，方便 admin 一键关闭功能后再单独清理已连接的 installation
 
 断开之后，已经镜像的 PR 行保留在数据库里——历史 issue 侧栏仍能显示当时关联的 PR，但来自这个 installation 的新 webhook 事件不再被接受。
 
@@ -92,11 +92,11 @@ PR **关闭但没合并**——只更新 PR 卡片的状态为 `Closed`，issue 
 
 - **Connect / Disconnect** 需要工作区 **owner 或 admin**。普通成员能看到卡片描述但看不到 Connect 按钮
 - **Pull requests** 侧栏对所有能看到该 issue 的成员可见——和 issue 详情页其他部分权限一致
-- GitHub App 申请的是 PR、Checks、Commit statuses 和 Metadata 的 **只读** 权限。Multica 从不向 GitHub 推 commit、评论或 status check——卡片上的 CI 状态与可合并性都是只读拉取，绝不写回
+- GitHub App 申请的是 PR、Checks、Commit statuses 和 Metadata 的 **只读** 权限。AIPRO 从不向 GitHub 推 commit、评论或 status check——卡片上的 CI 状态与可合并性都是只读拉取，绝不写回
 
 ## Self-Host 配置
 
-如果你在 Multica Cloud 上，集成已经配好——跳过本节。
+如果你在 AIPRO Cloud 上，集成已经配好——跳过本节。
 
 Self-Host 需要：建一个 GitHub App、指向你的 server、设好环境变量。完整流程如下。
 
@@ -111,8 +111,8 @@ Self-Host 需要：建一个 GitHub App、指向你的 server、设好环境变�
 
 | 字段 | 值 |
 |---|---|
-| **GitHub App name** | 任何能辨识的名字，例如 `Multica` 或 `Multica (staging)` |
-| **Homepage URL** | 你的 Multica 前端，例如 `https://multica.example.com` |
+| **GitHub App name** | 任何能辨识的名字，例如 `AIPRO` 或 `AIPRO (staging)` |
+| **Homepage URL** | 你的 AIPRO 前端，例如 `https://multica.example.com` |
 | **Callback URL** | 留空——本集成不使用 OAuth 用户身份 |
 | **Setup URL** | `https://<api-host>/api/github/setup`。**勾选 "Redirect on update"** |
 | **Webhook → Active** | 启用 |
@@ -139,7 +139,7 @@ Self-Host 需要：建一个 GitHub App、指向你的 server、设好环境变�
 - 你刚生成的 **webhook secret**（GitHub 之后不会再让你读取这个值——现在就保存好）
 
 <Callout type="warning">
-**Webhook secret ≠ Client secret。** App 设置页里两个字段紧挨着。**Webhook secret** 用于签 `pull_request` payload，这才是 Multica 需要的那个；**Client secret** 是 OAuth 用的，和本集成无关。混淆这两个会得到「每条 webhook 都 `401 invalid signature`」的诡异症状。
+**Webhook secret ≠ Client secret。** App 设置页里两个字段紧挨着。**Webhook secret** 用于签 `pull_request` payload，这才是 AIPRO 需要的那个；**Client secret** 是 OAuth 用的，和本集成无关。混淆这两个会得到「每条 webhook 都 `401 invalid signature`」的诡异症状。
 </Callout>
 
 ### 2. 配置环境变量
@@ -159,9 +159,9 @@ GITHUB_APP_PRIVATE_KEY=<完整 PEM 块，包含 BEGIN/END 行>
 `GITHUB_APP_SLUG` 和 `GITHUB_WEBHOOK_SECRET` 是集成启动的必填项。任何一个缺失：
 
 - Settings 里 `Connect GitHub` 按钮会被 **disable**，并显示「not configured」提示
-- `/api/webhooks/github` 直接返回 **`503 github webhooks not configured`**——Multica 在 secret 没配置时拒绝处理事件，不会出现「没 secret 也接受 webhook」的安全坑
+- `/api/webhooks/github` 直接返回 **`503 github webhooks not configured`**——AIPRO 在 secret 没配置时拒绝处理事件，不会出现「没 secret 也接受 webhook」的安全坑
 
-`GITHUB_APP_ID` 和 `GITHUB_APP_PRIVATE_KEY` 同时用于 **PR 卡片的 CI 状态与可合并性**和 **Settings → Repositories → 从 GitHub 选择**。它们让 Multica 以 App 身份鉴权（App JWT → installation token）、拉取 PR 卡片依赖的 GitHub API 快照，并签发仅有 metadata read 权限的短效 token 来列出 installation 的仓库。私钥从 App 设置页 **Private keys → Generate a private key** 生成，把整段 PEM（含 `-----BEGIN/END RSA PRIVATE KEY-----` 两行）粘到 env 里，保留换行。不配这两个时集成会**干净降级**：PR 照常镜像、issue 照常自动关联并在 merge 时转 Done、关联账号名仍由 `installation.created` webhook 解析——但 PR 卡片不显示 CI/merge 状态，仓库浏览也会被禁用。
+`GITHUB_APP_ID` 和 `GITHUB_APP_PRIVATE_KEY` 同时用于 **PR 卡片的 CI 状态与可合并性**和 **Settings → Repositories → 从 GitHub 选择**。它们让 AIPRO 以 App 身份鉴权（App JWT → installation token）、拉取 PR 卡片依赖的 GitHub API 快照，并签发仅有 metadata read 权限的短效 token 来列出 installation 的仓库。私钥从 App 设置页 **Private keys → Generate a private key** 生成，把整段 PEM（含 `-----BEGIN/END RSA PRIVATE KEY-----` 两行）粘到 env 里，保留换行。不配这两个时集成会**干净降级**：PR 照常镜像、issue 照常自动关联并在 merge 时转 Done、关联账号名仍由 `installation.created` webhook 解析——但 PR 卡片不显示 CI/merge 状态，仓库浏览也会被禁用。
 
 `FRONTEND_ORIGIN` 也必须设置（任何生产 self-host 都已经设了）——setup 回调结束后用它把用户跳回 `<FRONTEND_ORIGIN>/settings?tab=github`。
 
@@ -179,7 +179,7 @@ make migrate-up
 
 ### 4. 在 UI 里连接
 
-到 Multica：
+到 AIPRO：
 
 1. 以 owner 或 admin 身份打开 **Settings → GitHub**
 2. 点 **Connect GitHub**，GitHub 在新 tab 打开
@@ -230,7 +230,7 @@ curl -s https://api.github.com/apps/<slug>
 目前还没做的几个边界：
 
 - **手动 link UI 暂未提供**——关联 PR 的唯一方法是把 issue 编号写到 PR 分支 / 标题 / 正文
-- **不接 review 讨论和 reviewer 列表**——CI 状态与可合并性现在会展示在 PR 卡片上（见 **PR 卡片展示什么**），但 review 评论、具体 reviewer 及其审批状态没接进 Multica
+- **不接 review 讨论和 reviewer 列表**——CI 状态与可合并性现在会展示在 PR 卡片上（见 **PR 卡片展示什么**），但 review 评论、具体 reviewer 及其审批状态没接进 AIPRO
 - **没有工作区级别的 merge → status 映射配置**——默认固定是 `merged → done`（cancelled 除外）。可配置映射是后续迭代
 - **同 issue 多 PR 时，merge 行为偏激进**——两个 PR 都引用 `MUL-123` 时，第一个 merge 就把 issue 转 Done。"等所有关联 PR 都解决再推进 issue 状态"的优化已经在做了
 

@@ -1,17 +1,17 @@
 ---
 title: Issues and projects
-description: Multica's core unit of work — assignable to a person or to an agent.
+description: AIPRO's core unit of work — assignable to a person or to an agent.
 ---
 
 import { Callout } from "fumadocs-ui/components/callout";
 
-An issue is a self-contained unit of work in Multica — a bug, a new feature, a thing that needs doing. Every issue has a **title**, a **description** (Markdown supported), a **status**, a **priority**, an **assignee**, and optionally belongs to a **project**. If you've used Linear or Jira, this is the same shape.
+An issue is a self-contained unit of work in AIPRO — a bug, a new feature, a thing that needs doing. Every issue has a **title**, a **description** (Markdown supported), a **status**, a **priority**, an **assignee**, and optionally belongs to a **project**. If you've used Linear or Jira, this is the same shape.
 
-**Multica's defining trait is that an issue's assignee can be a person or an [agent](/agents)** — which is where we'll start.
+**AIPRO's defining trait is that an issue's assignee can be a person or an [agent](/agents)** — which is where we'll start.
 
 ## Assigning an issue to an agent
 
-[Assigning](/assigning-issues) an issue to an agent hands that work over to it. The agent **starts automatically** — Multica enqueues a `task` within seconds, the agent reports progress in comments, and during the run it is expected to update the issue status (typically `todo` → `in_progress` → `in_review`). The only difference from handing work to a teammate is that an agent doesn't go offline, doesn't need reminders, and is available 24/7.
+[Assigning](/assigning-issues) an issue to an agent hands that work over to it. The agent **starts automatically** — AIPRO enqueues a `task` within seconds, the agent reports progress in comments, and during the run it is expected to update the issue status (typically `todo` → `in_progress` → `in_review`). The only difference from handing work to a teammate is that an agent doesn't go offline, doesn't need reminders, and is available 24/7.
 
 <Callout type="info">
 For agent identity, configuration, and where they run, see [Agents](/agents).
@@ -21,7 +21,7 @@ Private agents can only be assigned to issues by workspace owners and admins. Fo
 
 ## Status
 
-Multica has seven statuses. **Any status can move directly to any other** — Multica doesn't impose a workflow, and won't stop you from jumping from `backlog` straight to `done`.
+AIPRO has seven statuses. **Any status can move directly to any other** — AIPRO doesn't impose a workflow, and won't stop you from jumping from `backlog` straight to `done`.
 
 | Status | Meaning |
 |---|---|
@@ -33,7 +33,7 @@ Multica has seven statuses. **Any status can move directly to any other** — Mu
 | `blocked` | Stuck on an external factor |
 | `cancelled` | Cancelled |
 
-Once an issue is assigned to an agent, the agent is expected to move the status from `backlog` / `todo` to `in_progress` when it starts, then to `in_review` when it has delivered the work. Status updates are made by the agent through the Multica CLI during the run — the server does **not** flip issue status when a `task` starts or completes. `done` is usually a human confirmation or an integration (for example a PR with close intent that merges). You can also change status manually at any time.
+Once an issue is assigned to an agent, the agent is expected to move the status from `backlog` / `todo` to `in_progress` when it starts, then to `in_review` when it has delivered the work. Status updates are made by the agent through the AIPRO CLI during the run — the server does **not** flip issue status when a `task` starts or completes. `done` is usually a human confirmation or an integration (for example a PR with close intent that merges). You can also change status manually at any time.
 
 ## Priority
 

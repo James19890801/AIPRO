@@ -173,7 +173,7 @@ func TestCanonicalBusinessEmail(t *testing.T) {
 		wantOk  bool
 	}{
 		{"plain", "ada@multica.ai", "ada@multica.ai", true},
-		{"uppercase normalized", "Ada@Multica.AI", "ada@multica.ai", true},
+		{"uppercase normalized", "Ada@AIPRO.AI", "ada@multica.ai", true},
 		{"trim whitespace", "  ada@multica.ai  ", "ada@multica.ai", true},
 		{"display name stripped", "Ada Lovelace <ada@multica.ai>", "ada@multica.ai", true},
 		{"angle-bracketed", "<ada@multica.ai>", "ada@multica.ai", true},

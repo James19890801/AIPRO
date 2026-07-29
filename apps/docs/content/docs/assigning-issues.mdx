@@ -5,7 +5,7 @@ description: Hand an issue to an agent and it takes over as the official assigne
 
 import { Callout } from "fumadocs-ui/components/callout";
 
-Assign an [issue](/issues) to an [agent](/agents) and it works as the **official assignee** until the work is done — it can read the full issue context (description + all [comments](/comments)) and change status, post comments, and edit fields. This is the **most common and heaviest** of Multica's four trigger paths. The same flow also accepts a [squad](/squads) as the assignee — Multica then triggers the squad's **leader agent** instead.
+Assign an [issue](/issues) to an [agent](/agents) and it works as the **official assignee** until the work is done — it can read the full issue context (description + all [comments](/comments)) and change status, post comments, and edit fields. This is the **most common and heaviest** of AIPRO's four trigger paths. The same flow also accepts a [squad](/squads) as the assignee — AIPRO then triggers the squad's **leader agent** instead.
 
 | Path | When to use | Changes the issue | Context | Priority | Auto retry |
 |---|---|---|---|---|---|
@@ -45,18 +45,18 @@ multica issue assign MUL-42 --unassign
 
 ## What happens after assignment
 
-When a non-Backlog issue is assigned to an agent, Multica immediately does the following in the background:
+When a non-Backlog issue is assigned to an agent, AIPRO immediately does the following in the background:
 
 1. Enqueues a `queued` `task` with priority inherited from the issue, routed to the runtime where the agent lives.
 2. The agent's daemon picks up the `task` on its next poll and transitions it to `dispatched`.
 3. The agent starts working and the `task` moves to `running`; on completion it becomes `completed` or `failed`.
 4. During execution the agent is expected to manage the issue's status (typically `todo` → `in_progress`, then `in_review` when it has delivered), post comments, and edit fields — these actions appear under the agent's identity. Task lifecycle and issue status are separate: completing a `task` does not by itself change the issue status.
 
-The same status expectations apply when the assignee is a [squad](/squads): Multica enqueues the **leader**, who should move the parent issue to `in_progress` on the first turn and keep it there while members work. The leader only moves the parent to `in_review` once the overall goal is met — a successful first dispatch is not completion.
+The same status expectations apply when the assignee is a [squad](/squads): AIPRO enqueues the **leader**, who should move the parent issue to `in_progress` on the first turn and keep it there while members work. The leader only moves the parent to `in_review` once the overall goal is met — a successful first dispatch is not completion.
 
-**If the agent is offline**, the `task` waits in the queue — **it times out and fails after 5 minutes** with reason `runtime_offline`. For retryable sources (assign, @-mention, chat), Multica automatically re-enqueues it. See [**Tasks**](/tasks) for the full retry rules.
+**If the agent is offline**, the `task` waits in the queue — **it times out and fails after 5 minutes** with reason `runtime_offline`. For retryable sources (assign, @-mention, chat), AIPRO automatically re-enqueues it. See [**Tasks**](/tasks) for the full retry rules.
 
-Assigning also auto-subscribes the agent to the issue — but in Multica **agents do not receive inbox notifications** (only members do). This subscription is internal bookkeeping with no user-visible side effect.
+Assigning also auto-subscribes the agent to the issue — but in AIPRO **agents do not receive inbox notifications** (only members do). This subscription is internal bookkeeping with no user-visible side effect.
 
 ## Reassign or unassign
 
