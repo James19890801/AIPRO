@@ -535,6 +535,46 @@ export class ApiClient {
     });
   }
 
+  async passwordLogin(phone: string, password: string): Promise<LoginResponse> {
+    return this.fetch("/auth/password-login", {
+      method: "POST",
+      body: JSON.stringify({ phone, password }),
+    });
+  }
+
+  async passwordRegister(
+    name: string,
+    email: string,
+    phone: string,
+    password: string,
+  ): Promise<void> {
+    await this.fetch("/auth/password-register", {
+      method: "POST",
+      body: JSON.stringify({ name, email, phone, password }),
+    });
+  }
+
+  async activatePasswordAccount(
+    phone: string,
+    password: string,
+    code: string,
+  ): Promise<LoginResponse> {
+    return this.fetch("/auth/activate-password-account", {
+      method: "POST",
+      body: JSON.stringify({ phone, password, code }),
+    });
+  }
+
+  async resendPasswordActivation(
+    phone: string,
+    password: string,
+  ): Promise<void> {
+    await this.fetch("/auth/resend-password-activation", {
+      method: "POST",
+      body: JSON.stringify({ phone, password }),
+    });
+  }
+
   async googleLogin(code: string, redirectUri: string): Promise<LoginResponse> {
     return this.fetch("/auth/google", {
       method: "POST",
@@ -1938,7 +1978,7 @@ export class ApiClient {
     return this.fetch(`/api/workspaces/${workspaceId}/members`);
   }
 
-  async createMember(workspaceId: string, data: CreateMemberRequest): Promise<Invitation> {
+  async createMember(workspaceId: string, data: CreateMemberRequest): Promise<MemberWithUser> {
     return this.fetch(`/api/workspaces/${workspaceId}/members`, {
       method: "POST",
       body: JSON.stringify(data),

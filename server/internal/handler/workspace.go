@@ -587,6 +587,14 @@ func (h *Handler) CreateMember(w http.ResponseWriter, r *http.Request) {
 	h.publish(protocol.EventMemberAdded, uuidToString(requester.WorkspaceID), "member", userID, eventPayload)
 	h.notifyDaemonWorkspacesChanged(uuidToString(user.ID))
 
+	if !user.EmailVerifiedAt.Valid {
+		if err := h.sendPasswordActivationCode(r.Context(), user); err != nil {
+			slog.Warn("failed to send password account activation", append(logger.RequestAttrs(r), "error", err, "email", email)...)
+			writeError(w, http.StatusInternalServerError, "member was created but the activation email could not be sent")
+			return
+		}
+	}
+
 	writeJSON(w, http.StatusCreated, memberWithUserResponse(member, user))
 }
 

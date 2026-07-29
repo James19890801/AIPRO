@@ -20,6 +20,12 @@ export interface AuthState {
   initialize: () => Promise<void>;
   sendCode: (email: string) => Promise<void>;
   verifyCode: (email: string, code: string) => Promise<User>;
+  loginWithPassword: (phone: string, password: string) => Promise<User>;
+  activatePasswordAccount: (
+    phone: string,
+    password: string,
+    code: string,
+  ) => Promise<User>;
   loginWithGoogle: (code: string, redirectUri: string) => Promise<User>;
   loginWithToken: (token: string) => Promise<User>;
   logout: () => void;
@@ -82,6 +88,38 @@ export function createAuthStore(options: AuthStoreOptions) {
       const { token, user } = await api.verifyCode(email, code);
       if (!cookieAuth) {
         // Token mode: persist for Electron / legacy.
+        storage.setItem("multica_token", token);
+        api.setToken(token);
+      }
+      onLogin?.();
+      identifyAnalytics(user.id, { email: user.email, name: user.name });
+      set({ user });
+      return user;
+    },
+
+    loginWithPassword: async (phone: string, password: string) => {
+      const { token, user } = await api.passwordLogin(phone, password);
+      if (!cookieAuth) {
+        storage.setItem("multica_token", token);
+        api.setToken(token);
+      }
+      onLogin?.();
+      identifyAnalytics(user.id, { email: user.email, name: user.name });
+      set({ user });
+      return user;
+    },
+
+    activatePasswordAccount: async (
+      phone: string,
+      password: string,
+      code: string,
+    ) => {
+      const { token, user } = await api.activatePasswordAccount(
+        phone,
+        password,
+        code,
+      );
+      if (!cookieAuth) {
         storage.setItem("multica_token", token);
         api.setToken(token);
       }

@@ -2,6 +2,9 @@
 SELECT * FROM "user"
 WHERE id = $1;
 
+-- name: CountUsers :one
+SELECT count(*) FROM "user";
+
 -- name: GetUserByEmail :one
 SELECT * FROM "user"
 WHERE email = $1;
@@ -41,6 +44,13 @@ UPDATE "user" SET
     password_hash = $4,
     password_updated_at = now(),
     auth_source = 'password',
+    updated_at = now()
+WHERE id = $1
+RETURNING *;
+
+-- name: MarkUserEmailVerified :one
+UPDATE "user" SET
+    email_verified_at = COALESCE(email_verified_at, now()),
     updated_at = now()
 WHERE id = $1
 RETURNING *;

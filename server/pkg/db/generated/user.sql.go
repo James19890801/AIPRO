@@ -11,6 +11,17 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+const countUsers = `-- name: CountUsers :one
+SELECT count(*) FROM "user"
+`
+
+func (q *Queries) CountUsers(ctx context.Context) (int64, error) {
+	row := q.db.QueryRow(ctx, countUsers)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}
+
 const createInvitedUser = `-- name: CreateInvitedUser :one
 INSERT INTO "user" (
     name,
@@ -21,7 +32,7 @@ INSERT INTO "user" (
     auth_source
 )
 VALUES ($1, $2, $3, $4, now(), 'password')
-RETURNING id, name, email, avatar_url, created_at, updated_at, onboarded_at, onboarding_questionnaire, cloud_waitlist_email, cloud_waitlist_reason, starter_content_state, language, profile_description, timezone, phone, password_hash, password_updated_at, auth_source
+RETURNING id, name, email, avatar_url, created_at, updated_at, onboarded_at, onboarding_questionnaire, cloud_waitlist_email, cloud_waitlist_reason, starter_content_state, language, profile_description, timezone, phone, password_hash, password_updated_at, auth_source, email_verified_at
 `
 
 type CreateInvitedUserParams struct {
@@ -58,6 +69,7 @@ func (q *Queries) CreateInvitedUser(ctx context.Context, arg CreateInvitedUserPa
 		&i.PasswordHash,
 		&i.PasswordUpdatedAt,
 		&i.AuthSource,
+		&i.EmailVerifiedAt,
 	)
 	return i, err
 }
@@ -65,7 +77,7 @@ func (q *Queries) CreateInvitedUser(ctx context.Context, arg CreateInvitedUserPa
 const createUser = `-- name: CreateUser :one
 INSERT INTO "user" (name, email, avatar_url)
 VALUES ($1, $2, $3)
-RETURNING id, name, email, avatar_url, created_at, updated_at, onboarded_at, onboarding_questionnaire, cloud_waitlist_email, cloud_waitlist_reason, starter_content_state, language, profile_description, timezone, phone, password_hash, password_updated_at, auth_source
+RETURNING id, name, email, avatar_url, created_at, updated_at, onboarded_at, onboarding_questionnaire, cloud_waitlist_email, cloud_waitlist_reason, starter_content_state, language, profile_description, timezone, phone, password_hash, password_updated_at, auth_source, email_verified_at
 `
 
 type CreateUserParams struct {
@@ -96,12 +108,13 @@ func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (User, e
 		&i.PasswordHash,
 		&i.PasswordUpdatedAt,
 		&i.AuthSource,
+		&i.EmailVerifiedAt,
 	)
 	return i, err
 }
 
 const getUser = `-- name: GetUser :one
-SELECT id, name, email, avatar_url, created_at, updated_at, onboarded_at, onboarding_questionnaire, cloud_waitlist_email, cloud_waitlist_reason, starter_content_state, language, profile_description, timezone, phone, password_hash, password_updated_at, auth_source FROM "user"
+SELECT id, name, email, avatar_url, created_at, updated_at, onboarded_at, onboarding_questionnaire, cloud_waitlist_email, cloud_waitlist_reason, starter_content_state, language, profile_description, timezone, phone, password_hash, password_updated_at, auth_source, email_verified_at FROM "user"
 WHERE id = $1
 `
 
@@ -127,12 +140,13 @@ func (q *Queries) GetUser(ctx context.Context, id pgtype.UUID) (User, error) {
 		&i.PasswordHash,
 		&i.PasswordUpdatedAt,
 		&i.AuthSource,
+		&i.EmailVerifiedAt,
 	)
 	return i, err
 }
 
 const getUserByEmail = `-- name: GetUserByEmail :one
-SELECT id, name, email, avatar_url, created_at, updated_at, onboarded_at, onboarding_questionnaire, cloud_waitlist_email, cloud_waitlist_reason, starter_content_state, language, profile_description, timezone, phone, password_hash, password_updated_at, auth_source FROM "user"
+SELECT id, name, email, avatar_url, created_at, updated_at, onboarded_at, onboarding_questionnaire, cloud_waitlist_email, cloud_waitlist_reason, starter_content_state, language, profile_description, timezone, phone, password_hash, password_updated_at, auth_source, email_verified_at FROM "user"
 WHERE email = $1
 `
 
@@ -158,12 +172,13 @@ func (q *Queries) GetUserByEmail(ctx context.Context, email string) (User, error
 		&i.PasswordHash,
 		&i.PasswordUpdatedAt,
 		&i.AuthSource,
+		&i.EmailVerifiedAt,
 	)
 	return i, err
 }
 
 const getUserByPhone = `-- name: GetUserByPhone :one
-SELECT id, name, email, avatar_url, created_at, updated_at, onboarded_at, onboarding_questionnaire, cloud_waitlist_email, cloud_waitlist_reason, starter_content_state, language, profile_description, timezone, phone, password_hash, password_updated_at, auth_source FROM "user"
+SELECT id, name, email, avatar_url, created_at, updated_at, onboarded_at, onboarding_questionnaire, cloud_waitlist_email, cloud_waitlist_reason, starter_content_state, language, profile_description, timezone, phone, password_hash, password_updated_at, auth_source, email_verified_at FROM "user"
 WHERE phone = $1
 `
 
@@ -189,6 +204,7 @@ func (q *Queries) GetUserByPhone(ctx context.Context, phone pgtype.Text) (User, 
 		&i.PasswordHash,
 		&i.PasswordUpdatedAt,
 		&i.AuthSource,
+		&i.EmailVerifiedAt,
 	)
 	return i, err
 }
@@ -239,7 +255,7 @@ UPDATE "user" SET
     cloud_waitlist_reason = $3,
     updated_at = now()
 WHERE id = $1
-RETURNING id, name, email, avatar_url, created_at, updated_at, onboarded_at, onboarding_questionnaire, cloud_waitlist_email, cloud_waitlist_reason, starter_content_state, language, profile_description, timezone, phone, password_hash, password_updated_at, auth_source
+RETURNING id, name, email, avatar_url, created_at, updated_at, onboarded_at, onboarding_questionnaire, cloud_waitlist_email, cloud_waitlist_reason, starter_content_state, language, profile_description, timezone, phone, password_hash, password_updated_at, auth_source, email_verified_at
 `
 
 type JoinCloudWaitlistParams struct {
@@ -273,6 +289,42 @@ func (q *Queries) JoinCloudWaitlist(ctx context.Context, arg JoinCloudWaitlistPa
 		&i.PasswordHash,
 		&i.PasswordUpdatedAt,
 		&i.AuthSource,
+		&i.EmailVerifiedAt,
+	)
+	return i, err
+}
+
+const markUserEmailVerified = `-- name: MarkUserEmailVerified :one
+UPDATE "user" SET
+    email_verified_at = COALESCE(email_verified_at, now()),
+    updated_at = now()
+WHERE id = $1
+RETURNING id, name, email, avatar_url, created_at, updated_at, onboarded_at, onboarding_questionnaire, cloud_waitlist_email, cloud_waitlist_reason, starter_content_state, language, profile_description, timezone, phone, password_hash, password_updated_at, auth_source, email_verified_at
+`
+
+func (q *Queries) MarkUserEmailVerified(ctx context.Context, id pgtype.UUID) (User, error) {
+	row := q.db.QueryRow(ctx, markUserEmailVerified, id)
+	var i User
+	err := row.Scan(
+		&i.ID,
+		&i.Name,
+		&i.Email,
+		&i.AvatarUrl,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.OnboardedAt,
+		&i.OnboardingQuestionnaire,
+		&i.CloudWaitlistEmail,
+		&i.CloudWaitlistReason,
+		&i.StarterContentState,
+		&i.Language,
+		&i.ProfileDescription,
+		&i.Timezone,
+		&i.Phone,
+		&i.PasswordHash,
+		&i.PasswordUpdatedAt,
+		&i.AuthSource,
+		&i.EmailVerifiedAt,
 	)
 	return i, err
 }
@@ -282,7 +334,7 @@ UPDATE "user" SET
     onboarded_at = COALESCE(onboarded_at, now()),
     updated_at = now()
 WHERE id = $1
-RETURNING id, name, email, avatar_url, created_at, updated_at, onboarded_at, onboarding_questionnaire, cloud_waitlist_email, cloud_waitlist_reason, starter_content_state, language, profile_description, timezone, phone, password_hash, password_updated_at, auth_source
+RETURNING id, name, email, avatar_url, created_at, updated_at, onboarded_at, onboarding_questionnaire, cloud_waitlist_email, cloud_waitlist_reason, starter_content_state, language, profile_description, timezone, phone, password_hash, password_updated_at, auth_source, email_verified_at
 `
 
 func (q *Queries) MarkUserOnboarded(ctx context.Context, id pgtype.UUID) (User, error) {
@@ -307,6 +359,7 @@ func (q *Queries) MarkUserOnboarded(ctx context.Context, id pgtype.UUID) (User, 
 		&i.PasswordHash,
 		&i.PasswordUpdatedAt,
 		&i.AuthSource,
+		&i.EmailVerifiedAt,
 	)
 	return i, err
 }
@@ -316,7 +369,7 @@ UPDATE "user" SET
     onboarding_questionnaire = COALESCE($1, onboarding_questionnaire),
     updated_at = now()
 WHERE id = $2
-RETURNING id, name, email, avatar_url, created_at, updated_at, onboarded_at, onboarding_questionnaire, cloud_waitlist_email, cloud_waitlist_reason, starter_content_state, language, profile_description, timezone, phone, password_hash, password_updated_at, auth_source
+RETURNING id, name, email, avatar_url, created_at, updated_at, onboarded_at, onboarding_questionnaire, cloud_waitlist_email, cloud_waitlist_reason, starter_content_state, language, profile_description, timezone, phone, password_hash, password_updated_at, auth_source, email_verified_at
 `
 
 type PatchUserOnboardingParams struct {
@@ -350,6 +403,7 @@ func (q *Queries) PatchUserOnboarding(ctx context.Context, arg PatchUserOnboardi
 		&i.PasswordHash,
 		&i.PasswordUpdatedAt,
 		&i.AuthSource,
+		&i.EmailVerifiedAt,
 	)
 	return i, err
 }
@@ -359,7 +413,7 @@ UPDATE "user" SET
     starter_content_state = $2,
     updated_at = now()
 WHERE id = $1
-RETURNING id, name, email, avatar_url, created_at, updated_at, onboarded_at, onboarding_questionnaire, cloud_waitlist_email, cloud_waitlist_reason, starter_content_state, language, profile_description, timezone, phone, password_hash, password_updated_at, auth_source
+RETURNING id, name, email, avatar_url, created_at, updated_at, onboarded_at, onboarding_questionnaire, cloud_waitlist_email, cloud_waitlist_reason, starter_content_state, language, profile_description, timezone, phone, password_hash, password_updated_at, auth_source, email_verified_at
 `
 
 type SetStarterContentStateParams struct {
@@ -394,6 +448,7 @@ func (q *Queries) SetStarterContentState(ctx context.Context, arg SetStarterCont
 		&i.PasswordHash,
 		&i.PasswordUpdatedAt,
 		&i.AuthSource,
+		&i.EmailVerifiedAt,
 	)
 	return i, err
 }
@@ -411,7 +466,7 @@ UPDATE "user" SET
     END,
     updated_at = now()
 WHERE id = $1
-RETURNING id, name, email, avatar_url, created_at, updated_at, onboarded_at, onboarding_questionnaire, cloud_waitlist_email, cloud_waitlist_reason, starter_content_state, language, profile_description, timezone, phone, password_hash, password_updated_at, auth_source
+RETURNING id, name, email, avatar_url, created_at, updated_at, onboarded_at, onboarding_questionnaire, cloud_waitlist_email, cloud_waitlist_reason, starter_content_state, language, profile_description, timezone, phone, password_hash, password_updated_at, auth_source, email_verified_at
 `
 
 type UpdateUserParams struct {
@@ -464,6 +519,7 @@ func (q *Queries) UpdateUser(ctx context.Context, arg UpdateUserParams) (User, e
 		&i.PasswordHash,
 		&i.PasswordUpdatedAt,
 		&i.AuthSource,
+		&i.EmailVerifiedAt,
 	)
 	return i, err
 }
@@ -477,7 +533,7 @@ UPDATE "user" SET
     auth_source = 'password',
     updated_at = now()
 WHERE id = $1
-RETURNING id, name, email, avatar_url, created_at, updated_at, onboarded_at, onboarding_questionnaire, cloud_waitlist_email, cloud_waitlist_reason, starter_content_state, language, profile_description, timezone, phone, password_hash, password_updated_at, auth_source
+RETURNING id, name, email, avatar_url, created_at, updated_at, onboarded_at, onboarding_questionnaire, cloud_waitlist_email, cloud_waitlist_reason, starter_content_state, language, profile_description, timezone, phone, password_hash, password_updated_at, auth_source, email_verified_at
 `
 
 type UpdateUserPasswordCredentialsParams struct {
@@ -514,6 +570,7 @@ func (q *Queries) UpdateUserPasswordCredentials(ctx context.Context, arg UpdateU
 		&i.PasswordHash,
 		&i.PasswordUpdatedAt,
 		&i.AuthSource,
+		&i.EmailVerifiedAt,
 	)
 	return i, err
 }

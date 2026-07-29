@@ -1052,6 +1052,7 @@ type User struct {
 	PasswordHash      pgtype.Text        `json:"password_hash"`
 	PasswordUpdatedAt pgtype.Timestamptz `json:"password_updated_at"`
 	AuthSource        string             `json:"auth_source"`
+	EmailVerifiedAt   pgtype.Timestamptz `json:"email_verified_at"`
 }
 
 type UserComposioConnection struct {

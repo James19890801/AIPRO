@@ -340,14 +340,14 @@ func (s *EmailService) sendSMTP(to, subject, htmlBody string) error {
 func (s *EmailService) SendVerificationCode(to, code string) error {
 	body := fmt.Sprintf(
 		`<div style="font-family: sans-serif; max-width: 400px; margin: 0 auto;">
-			<h2>Your verification code</h2>
+			<h2>AIPRO 邮箱验证码</h2>
 			<p style="font-size: 32px; font-weight: bold; letter-spacing: 8px; margin: 24px 0;">%s</p>
-			<p>This code expires in 10 minutes.</p>
-			<p style="color: #666; font-size: 14px;">If you didn't request this code, you can safely ignore this email.</p>
+			<p>此验证码将在 10 分钟后失效。</p>
+			<p style="color: #666; font-size: 14px;">如果不是你本人操作，请忽略此邮件。</p>
 		</div>`, code)
 
 	if s.smtpHost != "" {
-		return s.sendSMTP(to, "Your Multica verification code", body)
+		return s.sendSMTP(to, "AIPRO 邮箱验证码", body)
 	}
 	if s.client == nil {
 		fmt.Printf("[DEV] Verification code for %s: %s\n", to, code)
@@ -356,7 +356,7 @@ func (s *EmailService) SendVerificationCode(to, code string) error {
 	params := &resend.SendEmailRequest{
 		From:    s.fromEmail,
 		To:      []string{to},
-		Subject: "Your Multica verification code",
+		Subject: "AIPRO 邮箱验证码",
 		Html:    body,
 	}
 	_, err := s.client.Emails.Send(params)

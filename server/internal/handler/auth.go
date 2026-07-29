@@ -52,12 +52,13 @@ var supportedLanguages = map[string]struct{}{
 }
 
 type UserResponse struct {
-	ID        string  `json:"id"`
-	Name      string  `json:"name"`
-	Email     string  `json:"email"`
-	Phone     *string `json:"phone"`
-	AvatarURL *string `json:"avatar_url"`
-	Language  *string `json:"language"`
+	ID            string  `json:"id"`
+	Name          string  `json:"name"`
+	Email         string  `json:"email"`
+	Phone         *string `json:"phone"`
+	EmailVerified bool    `json:"email_verified"`
+	AvatarURL     *string `json:"avatar_url"`
+	Language      *string `json:"language"`
 	// Pinned IANA tz; nil = no preference (use browser-detected tz).
 	Timezone                *string         `json:"timezone"`
 	OnboardedAt             *string         `json:"onboarded_at"`
@@ -87,6 +88,7 @@ func userToResponse(u db.User) UserResponse {
 		Name:                    u.Name,
 		Email:                   u.Email,
 		Phone:                   textToPtr(u.Phone),
+		EmailVerified:           u.EmailVerifiedAt.Valid,
 		AvatarURL:               textToPtr(u.AvatarUrl),
 		Language:                textToPtr(u.Language),
 		Timezone:                textToPtr(u.Timezone),
@@ -114,6 +116,19 @@ type VerifyCodeRequest struct {
 }
 
 type PasswordLoginRequest struct {
+	Phone    string `json:"phone"`
+	Password string `json:"password"`
+}
+
+type ActivatePasswordAccountRequest struct {
+	Phone    string `json:"phone"`
+	Password string `json:"password"`
+	Code     string `json:"code"`
+}
+
+type RegisterPasswordAccountRequest struct {
+	Name     string `json:"name"`
+	Email    string `json:"email"`
 	Phone    string `json:"phone"`
 	Password string `json:"password"`
 }
@@ -400,6 +415,13 @@ func (h *Handler) VerifyCode(w http.ResponseWriter, r *http.Request) {
 	if isNew {
 		obsmetrics.RecordEvent(h.Analytics, h.Metrics, analytics.Signup(uuidToString(user.ID), user.Email, signupSourceFromRequest(r)))
 	}
+	if !user.EmailVerifiedAt.Valid {
+		user, err = h.Queries.MarkUserEmailVerified(r.Context(), user.ID)
+		if err != nil {
+			writeError(w, http.StatusInternalServerError, "failed to verify email")
+			return
+		}
+	}
 
 	tokenString, err := h.issueJWT(user)
 	if err != nil {
@@ -447,10 +469,66 @@ func (h *Handler) PasswordLogin(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusUnauthorized, "phone or password is incorrect")
 		return
 	}
+	if !user.EmailVerifiedAt.Valid {
+		writeError(w, http.StatusForbidden, "email verification required")
+		return
+	}
 
+	h.finishPasswordLogin(w, r, user)
+}
+
+// RegisterPasswordAccount bootstraps only the first account on a fresh
+// installation. Every later account must be provisioned by a space admin.
+func (h *Handler) RegisterPasswordAccount(w http.ResponseWriter, r *http.Request) {
+	var req RegisterPasswordAccountRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeError(w, http.StatusBadRequest, "invalid request body")
+		return
+	}
+	count, err := h.Queries.CountUsers(r.Context())
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "failed to check registration state")
+		return
+	}
+	if count > 0 {
+		writeError(w, http.StatusForbidden, "registration is invitation only")
+		return
+	}
+
+	name := strings.TrimSpace(req.Name)
+	email := strings.ToLower(strings.TrimSpace(req.Email))
+	phone, phoneErr := auth.NormalizePhone(req.Phone)
+	passwordHash, passwordErr := auth.HashPassword(req.Password)
+	if name == "" || !strings.Contains(email, "@") || phoneErr != nil || passwordErr != nil {
+		writeError(w, http.StatusBadRequest, "valid name, email, phone, and password are required")
+		return
+	}
+
+	user, err := h.Queries.CreateInvitedUser(r.Context(), db.CreateInvitedUserParams{
+		Name:         name,
+		Email:        email,
+		Phone:        pgtype.Text{String: phone, Valid: true},
+		PasswordHash: pgtype.Text{String: passwordHash, Valid: true},
+	})
+	if err != nil {
+		if isUniqueViolation(err) {
+			writeError(w, http.StatusConflict, "email or phone is already in use")
+			return
+		}
+		writeError(w, http.StatusInternalServerError, "failed to create account")
+		return
+	}
+	if err := h.sendPasswordActivationCode(r.Context(), user); err != nil {
+		writeError(w, http.StatusInternalServerError, "account was created but the activation email could not be sent")
+		return
+	}
+	writeJSON(w, http.StatusAccepted, map[string]string{"message": "activation code sent"})
+}
+
+func (h *Handler) finishPasswordLogin(w http.ResponseWriter, r *http.Request, user db.User) {
 	tokenString, err := h.issueJWT(user)
 	if err != nil {
-		slog.Warn("password login failed", append(logger.RequestAttrs(r), "error", err, "phone", phone)...)
+		slog.Warn("password login failed", append(logger.RequestAttrs(r), "error", err)...)
 		writeError(w, http.StatusInternalServerError, "failed to generate token")
 		return
 	}
@@ -465,6 +543,94 @@ func (h *Handler) PasswordLogin(w http.ResponseWriter, r *http.Request) {
 
 	slog.Info("user logged in with password", append(logger.RequestAttrs(r), "user_id", uuidToString(user.ID))...)
 	writeJSON(w, http.StatusOK, LoginResponse{Token: tokenString, User: userToResponse(user)})
+}
+
+func (h *Handler) ActivatePasswordAccount(w http.ResponseWriter, r *http.Request) {
+	var req ActivatePasswordAccountRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeError(w, http.StatusBadRequest, "invalid request body")
+		return
+	}
+	phone, err := auth.NormalizePhone(req.Phone)
+	if err != nil || req.Password == "" {
+		writeError(w, http.StatusUnauthorized, "phone or password is incorrect")
+		return
+	}
+	user, err := h.Queries.GetUserByPhone(r.Context(), pgtype.Text{String: phone, Valid: true})
+	if err != nil || !auth.VerifyPassword(user.PasswordHash.String, req.Password) {
+		writeError(w, http.StatusUnauthorized, "phone or password is incorrect")
+		return
+	}
+	if user.EmailVerifiedAt.Valid {
+		h.finishPasswordLogin(w, r, user)
+		return
+	}
+
+	code := strings.TrimSpace(req.Code)
+	dbCode, err := h.Queries.GetLatestVerificationCode(r.Context(), user.Email)
+	if err != nil || subtle.ConstantTimeCompare([]byte(code), []byte(dbCode.Code)) != 1 {
+		if err == nil {
+			_ = h.Queries.IncrementVerificationCodeAttempts(r.Context(), dbCode.ID)
+		}
+		writeError(w, http.StatusBadRequest, "invalid or expired activation code")
+		return
+	}
+	if err := h.Queries.MarkVerificationCodeUsed(r.Context(), dbCode.ID); err != nil {
+		writeError(w, http.StatusInternalServerError, "failed to activate account")
+		return
+	}
+	user, err = h.Queries.MarkUserEmailVerified(r.Context(), user.ID)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "failed to activate account")
+		return
+	}
+	h.finishPasswordLogin(w, r, user)
+}
+
+func (h *Handler) sendPasswordActivationCode(ctx context.Context, user db.User) error {
+	latest, err := h.Queries.GetLatestCodeByEmail(ctx, user.Email)
+	if err == nil && time.Since(latest.CreatedAt.Time) < 60*time.Second {
+		return nil
+	}
+	code, err := generateCode()
+	if err != nil {
+		return err
+	}
+	if _, err := h.Queries.CreateVerificationCode(ctx, db.CreateVerificationCodeParams{
+		Email:     user.Email,
+		Code:      code,
+		ExpiresAt: pgtype.Timestamptz{Time: time.Now().Add(10 * time.Minute), Valid: true},
+	}); err != nil {
+		return err
+	}
+	return h.EmailService.SendVerificationCode(user.Email, code)
+}
+
+func (h *Handler) ResendPasswordActivation(w http.ResponseWriter, r *http.Request) {
+	var req PasswordLoginRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeError(w, http.StatusBadRequest, "invalid request body")
+		return
+	}
+	phone, err := auth.NormalizePhone(req.Phone)
+	if err != nil {
+		writeError(w, http.StatusUnauthorized, "phone or password is incorrect")
+		return
+	}
+	user, err := h.Queries.GetUserByPhone(r.Context(), pgtype.Text{String: phone, Valid: true})
+	if err != nil || !auth.VerifyPassword(user.PasswordHash.String, req.Password) {
+		writeError(w, http.StatusUnauthorized, "phone or password is incorrect")
+		return
+	}
+	if user.EmailVerifiedAt.Valid {
+		writeJSON(w, http.StatusOK, map[string]string{"message": "account already activated"})
+		return
+	}
+	if err := h.sendPasswordActivationCode(r.Context(), user); err != nil {
+		writeError(w, http.StatusInternalServerError, "failed to send activation code")
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]string{"message": "activation code sent"})
 }
 
 func (h *Handler) GetMe(w http.ResponseWriter, r *http.Request) {
@@ -609,6 +775,13 @@ func (h *Handler) GoogleLogin(w http.ResponseWriter, r *http.Request) {
 		evt := analytics.Signup(uuidToString(user.ID), user.Email, signupSourceFromRequest(r))
 		evt.Properties["auth_method"] = "google"
 		obsmetrics.RecordEvent(h.Analytics, h.Metrics, evt)
+	}
+	if !user.EmailVerifiedAt.Valid {
+		user, err = h.Queries.MarkUserEmailVerified(r.Context(), user.ID)
+		if err != nil {
+			writeError(w, http.StatusInternalServerError, "failed to verify email")
+			return
+		}
 	}
 
 	// Update name and avatar from Google profile if the user was just created

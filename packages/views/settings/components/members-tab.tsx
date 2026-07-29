@@ -108,6 +108,9 @@ function MemberRow({
       <div className="min-w-0 flex-1">
         <div className="text-sm font-medium truncate">{member.name}</div>
         <div className="text-xs text-muted-foreground truncate">{member.email}</div>
+        {member.phone && (
+          <div className="text-xs text-muted-foreground truncate">{member.phone}</div>
+        )}
       </div>
       {showMenu && (
         <DropdownMenu>
@@ -237,7 +240,10 @@ export function MembersTab() {
   const { data: members = [] } = useQuery(memberListOptions(wsId));
   const { data: invitations = [] } = useQuery(invitationListOptions(wsId));
 
+  const [inviteName, setInviteName] = useState("");
   const [inviteEmail, setInviteEmail] = useState("");
+  const [invitePhone, setInvitePhone] = useState("");
+  const [invitePassword, setInvitePassword] = useState("");
   const [inviteRole, setInviteRole] = useState<MemberRole>("member");
   const [inviteLoading, setInviteLoading] = useState(false);
   const [memberActionId, setMemberActionId] = useState<string | null>(null);
@@ -259,13 +265,19 @@ export function MembersTab() {
     setInviteLoading(true);
     try {
       await api.createMember(workspace.id, {
+        name: inviteName,
         email: inviteEmail,
+        phone: invitePhone,
+        password: invitePassword,
         role: inviteRole,
       });
+      setInviteName("");
       setInviteEmail("");
+      setInvitePhone("");
+      setInvitePassword("");
       setInviteRole("member");
-      qc.invalidateQueries({ queryKey: workspaceKeys.invitations(wsId) });
-      toast.success(t(($) => $.members.toast_invitation_sent));
+      qc.invalidateQueries({ queryKey: workspaceKeys.members(wsId) });
+      toast.success("成员账号已创建，激活邮件已发送");
     } catch (e) {
       toast.error(e instanceof Error ? e.message : t(($) => $.members.toast_invitation_failed));
     } finally {
@@ -342,7 +354,15 @@ export function MembersTab() {
                 <Plus className="h-4 w-4 text-muted-foreground" />
                 <h3 className="text-sm font-medium">{t(($) => $.members.invite_title)}</h3>
               </div>
-              <div className="grid gap-3 sm:grid-cols-[1fr_120px_auto]">
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Input
+                  name="invite-name"
+                  autoComplete="name"
+                  aria-label="姓名"
+                  value={inviteName}
+                  onChange={(e) => setInviteName(e.target.value)}
+                  placeholder="姓名"
+                />
                 <Input
                   type="email"
                   name="invite-email"
@@ -355,6 +375,25 @@ export function MembersTab() {
                   onKeyDown={(e) => {
                     if (e.key === "Enter" && inviteEmail.trim()) handleInviteMember();
                   }}
+                />
+                <Input
+                  type="tel"
+                  name="invite-phone"
+                  autoComplete="tel"
+                  aria-label="手机号"
+                  value={invitePhone}
+                  onChange={(e) => setInvitePhone(e.target.value)}
+                  placeholder="手机号（中国大陆号码可省略 +86）"
+                />
+                <Input
+                  type="password"
+                  name="invite-password"
+                  autoComplete="new-password"
+                  aria-label="初始密码"
+                  value={invitePassword}
+                  onChange={(e) => setInvitePassword(e.target.value)}
+                  placeholder="初始密码（至少 8 位）"
+                  minLength={8}
                 />
                 <Select
                   items={(["member", "admin"] as const).map((value) => ({
@@ -374,9 +413,15 @@ export function MembersTab() {
                 </Select>
                 <Button
                   onClick={handleInviteMember}
-                  disabled={inviteLoading || !inviteEmail.trim()}
+                  disabled={
+                    inviteLoading ||
+                    !inviteName.trim() ||
+                    !inviteEmail.trim() ||
+                    !invitePhone.trim() ||
+                    invitePassword.length < 8
+                  }
                 >
-                  {inviteLoading ? t(($) => $.members.inviting) : t(($) => $.members.invite_button)}
+                  {inviteLoading ? "正在创建..." : "创建账号并加入空间"}
                 </Button>
               </div>
             </CardContent>

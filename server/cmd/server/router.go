@@ -759,6 +759,9 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
 	r.With(authRL).Post("/auth/send-code", h.SendCode)
 	r.With(authVerifyRL).Post("/auth/verify-code", h.VerifyCode)
 	r.With(authVerifyRL).Post("/auth/password-login", h.PasswordLogin)
+	r.With(authRL).Post("/auth/password-register", h.RegisterPasswordAccount)
+	r.With(authVerifyRL).Post("/auth/activate-password-account", h.ActivatePasswordAccount)
+	r.With(authRL).Post("/auth/resend-password-activation", h.ResendPasswordActivation)
 	r.With(authRL).Post("/auth/google", h.GoogleLogin)
 	r.Post("/auth/logout", h.Logout)
 

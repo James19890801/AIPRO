@@ -13,11 +13,6 @@ import {
 import { Input } from "@multica/ui/components/ui/input";
 import { Button } from "@multica/ui/components/ui/button";
 import { Label } from "@multica/ui/components/ui/label";
-import {
-  InputOTP,
-  InputOTPGroup,
-  InputOTPSlot,
-} from "@multica/ui/components/ui/input-otp";
 import { useAuthStore } from "@multica/core/auth";
 import { workspaceKeys } from "@multica/core/workspace/queries";
 import { api } from "@multica/core/api";
@@ -100,20 +95,22 @@ export function validateCliCallback(cliCallback: string): boolean {
 export function LoginPage({
   logo,
   onSuccess,
-  google,
   cliCallback,
   onTokenObtained,
-  onGoogleLogin,
   extra,
 }: LoginPageProps) {
   const { t } = useT("auth");
   const qc = useQueryClient();
-  const [step, setStep] = useState<"email" | "code" | "cli_confirm">("email");
+  const [step, setStep] = useState<
+    "login" | "register" | "activation" | "cli_confirm"
+  >("login");
+  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [code, setCode] = useState("");
+  const [phone, setPhone] = useState("");
+  const [password, setPassword] = useState("");
+  const [activationCode, setActivationCode] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const [cooldown, setCooldown] = useState(0);
   const [existingUser, setExistingUser] = useState<User | null>(null);
   // Tracks how the existing session was detected so handleCliAuthorize
   // uses the matching token source (cookie → issueCliToken, localStorage → direct).
@@ -155,49 +152,18 @@ export function LoginPage({
       });
   }, [cliCallback]);
 
-  // Cooldown timer for resend
-  useEffect(() => {
-    if (cooldown <= 0) return;
-    const timer = setTimeout(() => setCooldown((c) => c - 1), 1000);
-    return () => clearTimeout(timer);
-  }, [cooldown]);
-
-  const handleSendCode = useCallback(
+  const handlePasswordLogin = useCallback(
     async (e?: React.FormEvent) => {
       e?.preventDefault();
-      if (!email) {
-        setError(t(($) => $.common.email_required));
+      if (!phone.trim() || !password) {
+        setError("请输入手机号和密码");
         return;
       }
       setLoading(true);
       setError("");
       try {
-        await useAuthStore.getState().sendCode(email);
-        setStep("code");
-        setCode("");
-        setCooldown(60);
-      } catch (err) {
-        setError(
-          err instanceof Error
-            ? err.message
-            : `${t(($) => $.errors.send_failed)} ${t(($) => $.errors.server_unreachable)}`,
-        );
-      } finally {
-        setLoading(false);
-      }
-    },
-    [email, t],
-  );
-
-  const handleVerify = useCallback(
-    async (value: string) => {
-      if (value.length !== 6) return;
-      setLoading(true);
-      setError("");
-      try {
         if (cliCallback) {
-          // CLI path: get token directly for the redirect URL
-          const { token } = await api.verifyCode(email, value);
+          const { token } = await api.passwordLogin(phone, password);
           localStorage.setItem("multica_token", token);
           api.setToken(token);
           onTokenObtained?.();
@@ -205,38 +171,114 @@ export function LoginPage({
           return;
         }
 
-        // Normal path: seed the workspace list into the Query cache so the
-        // caller's onSuccess can read it synchronously to compute a destination
-        // URL (first workspace's slug, or /workspaces/new for zero-workspace
-        // users).
-        await useAuthStore.getState().verifyCode(email, value);
+        await useAuthStore.getState().loginWithPassword(phone, password);
+        const wsList = await api.listWorkspaces();
+        qc.setQueryData(workspaceKeys.list(), wsList);
+        onTokenObtained?.();
+        onSuccess();
+      } catch (err) {
+        if (
+          err instanceof Error &&
+          err.message === "email verification required"
+        ) {
+          setStep("activation");
+          setError("账号尚未激活，请输入邀请邮件中的验证码");
+          return;
+        }
+        setError(
+          err instanceof Error
+            ? err.message
+            : "登录失败，请检查手机号和密码",
+        );
+      } finally {
+        setLoading(false);
+      }
+    },
+    [phone, password, onSuccess, cliCallback, onTokenObtained, qc],
+  );
+
+  const handleActivation = useCallback(
+    async (e?: React.FormEvent) => {
+      e?.preventDefault();
+      if (activationCode.trim().length !== 6) {
+        setError("请输入 6 位邮箱验证码");
+        return;
+      }
+      setLoading(true);
+      setError("");
+      try {
+        if (cliCallback) {
+          const { token } = await api.activatePasswordAccount(
+            phone,
+            password,
+            activationCode,
+          );
+          localStorage.setItem("multica_token", token);
+          api.setToken(token);
+          onTokenObtained?.();
+          redirectToCliCallback(cliCallback.url, token, cliCallback.state);
+          return;
+        }
+        await useAuthStore
+          .getState()
+          .activatePasswordAccount(phone, password, activationCode);
         const wsList = await api.listWorkspaces();
         qc.setQueryData(workspaceKeys.list(), wsList);
         onTokenObtained?.();
         onSuccess();
       } catch (err) {
         setError(
-          err instanceof Error
-            ? err.message
-            : t(($) => $.errors.code_invalid),
+          err instanceof Error ? err.message : "激活失败，请重新检查验证码",
         );
-        setCode("");
+      } finally {
         setLoading(false);
       }
     },
-    [email, onSuccess, cliCallback, onTokenObtained, qc, t],
+    [
+      activationCode,
+      phone,
+      password,
+      cliCallback,
+      onTokenObtained,
+      onSuccess,
+      qc,
+    ],
   );
 
-  const handleResend = async () => {
-    if (cooldown > 0) return;
+  const handleRegistration = async (e?: React.FormEvent) => {
+    e?.preventDefault();
+    if (
+      !name.trim() ||
+      !email.trim() ||
+      !phone.trim() ||
+      password.length < 8
+    ) {
+      setError("请完整填写注册信息，密码至少 8 位");
+      return;
+    }
+    setLoading(true);
     setError("");
     try {
-      await useAuthStore.getState().sendCode(email);
-      setCooldown(60);
+      await api.passwordRegister(name, email, phone, password);
+      setStep("activation");
+      setError("验证码已发送到邮箱，请完成首次激活");
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : t(($) => $.errors.resend_failed),
-      );
+      setError(err instanceof Error ? err.message : "注册失败");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleResendActivation = async () => {
+    setLoading(true);
+    setError("");
+    try {
+      await api.resendPasswordActivation(phone, password);
+      setError("新的验证码已发送，请检查邮箱");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "验证码发送失败");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -263,27 +305,9 @@ export function LoginPage({
     } catch {
       setError(t(($) => $.errors.cli_auth_failed));
       setExistingUser(null);
-      setStep("email");
+      setStep("login");
       setLoading(false);
     }
-  };
-
-  const handleGoogleLogin = () => {
-    if (onGoogleLogin) {
-      onGoogleLogin();
-      return;
-    }
-    if (!google) return;
-    const params = new URLSearchParams({
-      client_id: google.clientId,
-      redirect_uri: google.redirectUri,
-      response_type: "code",
-      scope: "openid email profile",
-      access_type: "offline",
-      prompt: "select_account",
-    });
-    if (google.state) params.set("state", google.state);
-    window.location.href = `https://accounts.google.com/o/oauth2/v2/auth?${params}`;
   };
 
   // -------------------------------------------------------------------------
@@ -319,7 +343,7 @@ export function LoginPage({
               className="w-full"
               onClick={() => {
                 setExistingUser(null);
-                setStep("email");
+                setStep("login");
               }}
             >
               {t(($) => $.cli.different_account)}
@@ -330,81 +354,169 @@ export function LoginPage({
     );
   }
 
-  // -------------------------------------------------------------------------
-  // Code verification step
-  // -------------------------------------------------------------------------
-
-  if (step === "code") {
+  if (step === "activation") {
     return (
       <div className="flex min-h-svh items-center justify-center">
         <Card className="w-full max-w-sm">
           <CardHeader className="text-center">
             {logo && <div className="mx-auto mb-4">{logo}</div>}
-            <CardTitle className="text-2xl">
-              {t(($) => $.verify.title)}
-            </CardTitle>
+            <CardTitle className="text-2xl">验证邮箱</CardTitle>
             <CardDescription>
-              {t(($) => $.verify.description, { email })}
+              注册仅需验证一次，激活后可直接使用手机号和密码登录
             </CardDescription>
           </CardHeader>
-          <CardContent className="flex flex-col items-center gap-4">
-            <InputOTP
-              autoFocus
-              maxLength={6}
-              value={code}
-              onChange={(value) => {
-                setCode(value);
-                if (value.length === 6) handleVerify(value);
-              }}
-              disabled={loading}
+          <CardContent>
+            <form
+              id="activation-form"
+              onSubmit={handleActivation}
+              className="space-y-4"
             >
-              <InputOTPGroup>
-                <InputOTPSlot index={0} />
-                <InputOTPSlot index={1} />
-                <InputOTPSlot index={2} />
-                <InputOTPSlot index={3} />
-                <InputOTPSlot index={4} />
-                <InputOTPSlot index={5} />
-              </InputOTPGroup>
-            </InputOTP>
-            {error && (
-              <p className="text-sm text-destructive">{error}</p>
-            )}
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <button
-                type="button"
-                onClick={handleResend}
-                disabled={cooldown > 0}
-                className="text-primary underline-offset-4 hover:underline disabled:text-muted-foreground disabled:no-underline disabled:cursor-not-allowed"
-              >
-                {cooldown > 0
-                  ? t(($) => $.verify.resend_cooldown, { seconds: cooldown })
-                  : t(($) => $.verify.resend)}
-              </button>
-            </div>
+              <div className="space-y-2">
+                <Label htmlFor="activation-code">邮箱验证码</Label>
+                <Input
+                  id="activation-code"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  maxLength={6}
+                  value={activationCode}
+                  onChange={(event) =>
+                    setActivationCode(event.target.value.replace(/\D/g, ""))
+                  }
+                  placeholder="6 位验证码"
+                  autoFocus
+                />
+              </div>
+              {error && <p className="text-sm text-muted-foreground">{error}</p>}
+            </form>
           </CardContent>
-          <CardFooter>
+          <CardFooter className="flex flex-col gap-3">
             <Button
-              type="button"
-              variant="ghost"
+              type="submit"
+              form="activation-form"
               className="w-full"
-              onClick={() => {
-                setStep("email");
-                setCode("");
-                setError("");
-              }}
+              size="lg"
+              disabled={activationCode.length !== 6 || loading}
             >
-              {t(($) => $.common.back)}
+              {loading ? "正在激活..." : "验证并登录"}
             </Button>
+            <div className="flex w-full gap-2">
+              <Button
+                type="button"
+                variant="ghost"
+                className="flex-1"
+                onClick={() => {
+                  setStep("login");
+                  setError("");
+                }}
+              >
+                返回登录
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                className="flex-1"
+                onClick={handleResendActivation}
+                disabled={loading}
+              >
+                重发验证码
+              </Button>
+            </div>
           </CardFooter>
         </Card>
       </div>
     );
   }
 
-  // -------------------------------------------------------------------------
-  // Email step
-  // -------------------------------------------------------------------------
+  if (step === "register") {
+    return (
+      <div className="flex min-h-svh items-center justify-center">
+        <Card className="w-full max-w-sm">
+          <CardHeader className="text-center">
+            {logo && <div className="mx-auto mb-4">{logo}</div>}
+            <CardTitle className="text-2xl">创建首位管理员</CardTitle>
+            <CardDescription>
+              仅用于全新部署，其他成员由空间管理员邀请
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form
+              id="register-form"
+              onSubmit={handleRegistration}
+              className="space-y-3"
+            >
+              <div className="space-y-2">
+                <Label htmlFor="register-name">姓名</Label>
+                <Input
+                  id="register-name"
+                  value={name}
+                  onChange={(event) => setName(event.target.value)}
+                  autoComplete="name"
+                  required
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="register-email">邮箱</Label>
+                <Input
+                  id="register-email"
+                  type="email"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                  autoComplete="email"
+                  required
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="register-phone">手机号</Label>
+                <Input
+                  id="register-phone"
+                  type="tel"
+                  value={phone}
+                  onChange={(event) => setPhone(event.target.value)}
+                  autoComplete="tel"
+                  required
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="register-password">密码</Label>
+                <Input
+                  id="register-password"
+                  type="password"
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  autoComplete="new-password"
+                  minLength={8}
+                  required
+                />
+              </div>
+              {error && <p className="text-sm text-destructive">{error}</p>}
+            </form>
+          </CardContent>
+          <CardFooter className="flex flex-col gap-3">
+            <Button
+              type="submit"
+              form="register-form"
+              className="w-full"
+              size="lg"
+              disabled={loading}
+            >
+              {loading ? "正在发送验证码..." : "注册并验证邮箱"}
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              className="w-full"
+              onClick={() => {
+                setStep("login");
+                setError("");
+              }}
+            >
+              返回登录
+            </Button>
+          </CardFooter>
+        </Card>
+      </div>
+    );
+  }
 
   return (
     <div className="flex min-h-svh items-center justify-center">
@@ -415,20 +527,33 @@ export function LoginPage({
             {t(($) => $.signin.title)}
           </CardTitle>
           <CardDescription>
-            {t(($) => $.signin.description)}
+            AIPRO · 人机协同空间
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form id="login-form" onSubmit={handleSendCode} className="space-y-4">
+          <form id="login-form" onSubmit={handlePasswordLogin} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="login-email">{t(($) => $.common.email)}</Label>
+              <Label htmlFor="login-phone">手机号</Label>
               <Input
-                id="login-email"
-                type="email"
-                placeholder={t(($) => $.common.email_placeholder)}
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                id="login-phone"
+                type="tel"
+                placeholder="138 0013 8000"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                autoComplete="tel"
                 autoFocus
+                required
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="login-password">密码</Label>
+              <Input
+                id="login-password"
+                type="password"
+                placeholder="输入管理员分配的密码"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                autoComplete="current-password"
                 required
               />
             </div>
@@ -443,42 +568,23 @@ export function LoginPage({
             form="login-form"
             className="w-full"
             size="lg"
-            disabled={!email || loading}
+            disabled={!phone.trim() || !password || loading}
           >
             {loading
-              ? t(($) => $.signin.sending)
-              : t(($) => $.signin.continue)}
+              ? "正在登录..."
+              : "登录"}
           </Button>
-          {(google || onGoogleLogin) && (
-            <Button
-              type="button"
-              variant="outline"
-              className="w-full"
-              size="lg"
-              onClick={handleGoogleLogin}
-              disabled={loading}
-            >
-              <svg className="mr-2 h-4 w-4" viewBox="0 0 24 24">
-                <path
-                  d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"
-                  fill="#4285F4"
-                />
-                <path
-                  d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-                  fill="#34A853"
-                />
-                <path
-                  d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
-                  fill="#FBBC05"
-                />
-                <path
-                  d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
-                  fill="#EA4335"
-                />
-              </svg>
-              {t(($) => $.signin.google)}
-            </Button>
-          )}
+          <Button
+            type="button"
+            variant="ghost"
+            className="w-full"
+            onClick={() => {
+              setStep("register");
+              setError("");
+            }}
+          >
+            全新部署？创建首位管理员
+          </Button>
           {extra && <div className="w-full pt-1 text-center">{extra}</div>}
         </CardFooter>
       </Card>
