@@ -54,10 +54,13 @@
     "workspace_group": "워크스페이스",
     "configure_group": "설정",
     "unread_overflow": "99+",
-    "discord_card": {
-      "title": "Discord 참여하기",
-      "description": "팀과 다른 사용자들과 교류해 보세요.",
-      "dismiss": "닫기"
+    "zhan_wechat_card": {
+      "title": "잔 선생님의 WeChat",
+      "description": "QR 코드를 열어 잔 선생님에게 연락하세요.",
+      "dialog_title": "잔 선생님의 WeChat 공식 계정",
+      "dialog_description": "WeChat으로 아래 QR 코드를 스캔해 잔 선생님에게 연락하세요.",
+      "qr_alt": "잔 선생님에게 연락하기 위한 WeChat QR 코드",
+      "scan_hint": "WeChat으로 스캔해 잔 선생님에게 연락하기"
     }
   }
 }

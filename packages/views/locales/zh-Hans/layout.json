@@ -54,10 +54,13 @@
     "workspace_group": "工作区",
     "configure_group": "配置",
     "unread_overflow": "99+",
-    "discord_card": {
-      "title": "加入我们的 Discord",
-      "description": "和团队及其他用户一起交流。",
-      "dismiss": "关闭"
+    "zhan_wechat_card": {
+      "title": "詹老师的公众号",
+      "description": "点击查看二维码，扫码联系詹老师。",
+      "dialog_title": "詹老师的公众号",
+      "dialog_description": "使用微信扫描下方二维码，联系詹老师。",
+      "qr_alt": "联系詹老师的微信二维码",
+      "scan_hint": "微信扫码联系詹老师"
     }
   }
 }

@@ -54,10 +54,13 @@
     "workspace_group": "Workspace",
     "configure_group": "Configure",
     "unread_overflow": "99+",
-    "discord_card": {
-      "title": "Join our Discord",
-      "description": "Chat with the team and other builders.",
-      "dismiss": "Dismiss"
+    "zhan_wechat_card": {
+      "title": "Teacher Zhan's WeChat",
+      "description": "Tap to view the QR code and get in touch.",
+      "dialog_title": "Teacher Zhan's WeChat Official Account",
+      "dialog_description": "Scan the QR code below with WeChat to contact Teacher Zhan.",
+      "qr_alt": "QR code for contacting Teacher Zhan on WeChat",
+      "scan_hint": "Scan with WeChat to contact Teacher Zhan"
     }
   }
 }

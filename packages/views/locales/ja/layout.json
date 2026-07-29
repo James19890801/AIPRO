@@ -54,10 +54,13 @@
     "workspace_group": "ワークスペース",
     "configure_group": "設定",
     "unread_overflow": "99+",
-    "discord_card": {
-      "title": "Discord に参加",
-      "description": "チームや他のユーザーと交流しましょう。",
-      "dismiss": "閉じる"
+    "zhan_wechat_card": {
+      "title": "詹先生の WeChat",
+      "description": "QR コードを開いて詹先生に連絡できます。",
+      "dialog_title": "詹先生の WeChat 公式アカウント",
+      "dialog_description": "WeChat で下の QR コードをスキャンして詹先生にご連絡ください。",
+      "qr_alt": "詹先生に連絡するための WeChat QR コード",
+      "scan_hint": "WeChat でスキャンして詹先生に連絡"
     }
   }
 }
