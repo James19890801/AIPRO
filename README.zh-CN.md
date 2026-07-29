@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/banner.jpg" alt="Multica — 人类与 AI，并肩前行" width="100%">
+  <img src="docs/assets/banner.jpg" alt="AIPRO — 人机协同空间" width="100%">
 </p>
 
 <div align="center">
@@ -7,15 +7,14 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="docs/assets/logo-light.svg">
-  <img alt="Multica" src="docs/assets/logo-light.svg" width="50">
+  <img alt="AIPRO" src="docs/assets/logo-light.svg" width="50">
 </picture>
 
-# Multica
+# AIPRO
 
-**你的下一批员工，不是人类。**
+**人机协同空间**
 
-开源的 Managed Agents 平台。<br/>
-将编码 Agent 变成真正的队友——分配任务、跟踪进度、积累技能。
+让人类与 AI Agent 在同一空间中规划、执行、共享本地运行时并持续进化。
 
 [![CI](https://github.com/multica-ai/multica/actions/workflows/ci.yml/badge.svg)](https://github.com/multica-ai/multica/actions/workflows/ci.yml)
 [![GitHub stars](https://img.shields.io/github/stars/multica-ai/multica?style=flat)](https://github.com/multica-ai/multica/stargazers)
@@ -27,7 +26,19 @@
 
 </div>
 
-## Multica 是什么？
+## AIPRO 是什么？
+
+AIPRO 完整保留 Multica 的功能，并加入邀请制身份体系：
+
+- 注册与首次激活必须完成邮箱验证，确保后续通知可以真实触达。
+- 日常登录只使用手机号和密码，不重复发送验证码。
+- 空间管理员通过姓名、邮箱、手机号和初始密码创建受邀成员。
+- 本地运行时可以设为“个人运行时”，也可以“空间共享”给其他成员。
+
+本项目基于 [Multica](https://github.com/multica-ai/multica)
+开发，保留上游署名与原始许可证。
+
+## 平台基础
 
 Multica 将编码 Agent 变成真正的队友。像分配给同事一样分配给 Agent——它们会自主接手工作、编写代码、报告阻塞问题、更新状态。
 

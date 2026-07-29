@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/banner.jpg" alt="Multica — humans and agents, side by side" width="100%">
+  <img src="docs/assets/banner.jpg" alt="AIPRO — human-agent collaboration space" width="100%">
 </p>
 
 <div align="center">
@@ -7,15 +7,15 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="docs/assets/logo-light.svg">
-  <img alt="Multica" src="docs/assets/logo-light.svg" width="50">
+  <img alt="AIPRO" src="docs/assets/logo-light.svg" width="50">
 </picture>
 
-# Multica
+# AIPRO
 
-**Your next 10 hires won't be human.**
+**人机协同空间 · Human-Agent Collaboration Space**
 
-The open-source managed agents platform.<br/>
-Turn coding agents into real teammates — assign tasks, track progress, compound skills.
+A self-hosted collaboration space where humans and AI agents plan, execute,
+share local runtimes, and improve together.
 
 [![CI](https://github.com/multica-ai/multica/actions/workflows/ci.yml/badge.svg)](https://github.com/multica-ai/multica/actions/workflows/ci.yml)
 [![GitHub stars](https://img.shields.io/github/stars/multica-ai/multica?style=flat)](https://github.com/multica-ai/multica/stargazers)
@@ -27,7 +27,22 @@ Turn coding agents into real teammates — assign tasks, track progress, compoun
 
 </div>
 
-## What is Multica?
+## What is AIPRO?
+
+AIPRO keeps the full Multica feature set and adds an invitation-first identity
+flow:
+
+- Registration and first activation require a verified email.
+- Daily sign-in uses phone number and password, without repeated codes.
+- Space administrators provision invited members with name, email, phone, and
+  an initial password.
+- Local runtimes can stay personal or be shared with everyone in a space.
+
+This repository is derived from
+[Multica](https://github.com/multica-ai/multica). Upstream attribution and the
+original license are retained.
+
+## Platform foundation
 
 Multica turns coding agents into real teammates. Assign issues to an agent like you'd assign to a colleague — they'll pick up the work, write code, report blockers, and update statuses autonomously.
 
@@ -220,4 +235,3 @@ make dev
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the full development workflow, worktree support, testing, and troubleshooting.
 
 An iOS mobile client lives in [`apps/mobile/`](apps/mobile/) — see its [README](apps/mobile/README.md) for how to build it onto your own iPhone.
-
