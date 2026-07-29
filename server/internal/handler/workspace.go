@@ -11,6 +11,7 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/multica-ai/multica/server/internal/analytics"
+	"github.com/multica-ai/multica/server/internal/auth"
 	"github.com/multica-ai/multica/server/internal/logger"
 	obsmetrics "github.com/multica-ai/multica/server/internal/metrics"
 	db "github.com/multica-ai/multica/server/pkg/db/generated"
@@ -396,6 +397,7 @@ type MemberWithUserResponse struct {
 	CreatedAt   string  `json:"created_at"`
 	Name        string  `json:"name"`
 	Email       string  `json:"email"`
+	Phone       *string `json:"phone"`
 	AvatarURL   *string `json:"avatar_url"`
 }
 
@@ -422,6 +424,7 @@ func (h *Handler) ListMembersWithUser(w http.ResponseWriter, r *http.Request) {
 			CreatedAt:   timestampToString(m.CreatedAt),
 			Name:        m.UserName,
 			Email:       m.UserEmail,
+			Phone:       textToPtr(m.UserPhone),
 			AvatarURL:   textToPtr(m.UserAvatarUrl),
 		}
 	}
@@ -430,8 +433,11 @@ func (h *Handler) ListMembersWithUser(w http.ResponseWriter, r *http.Request) {
 }
 
 type CreateMemberRequest struct {
-	Email string `json:"email"`
-	Role  string `json:"role"`
+	Name     string `json:"name"`
+	Email    string `json:"email"`
+	Phone    string `json:"phone"`
+	Password string `json:"password"`
+	Role     string `json:"role"`
 }
 
 func memberWithUserResponse(member db.Member, user db.User) MemberWithUserResponse {
@@ -443,6 +449,7 @@ func memberWithUserResponse(member db.Member, user db.User) MemberWithUserRespon
 		CreatedAt:   timestampToString(member.CreatedAt),
 		Name:        user.Name,
 		Email:       user.Email,
+		Phone:       textToPtr(user.Phone),
 		AvatarURL:   textToPtr(user.AvatarUrl),
 	}
 }
@@ -475,8 +482,19 @@ func (h *Handler) CreateMember(w http.ResponseWriter, r *http.Request) {
 	}
 
 	email := strings.ToLower(strings.TrimSpace(req.Email))
-	if email == "" {
-		writeError(w, http.StatusBadRequest, "email is required")
+	name := strings.TrimSpace(req.Name)
+	phone, phoneErr := auth.NormalizePhone(req.Phone)
+	if name == "" || email == "" || phoneErr != nil {
+		writeError(w, http.StatusBadRequest, "name, email, and a valid phone are required")
+		return
+	}
+	if !strings.Contains(email, "@") {
+		writeError(w, http.StatusBadRequest, "valid email is required")
+		return
+	}
+	passwordHash, err := auth.HashPassword(req.Password)
+	if err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
 
@@ -490,20 +508,57 @@ func (h *Handler) CreateMember(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	phoneValue := pgtype.Text{String: phone, Valid: true}
+	passwordValue := pgtype.Text{String: passwordHash, Valid: true}
+
+	userByPhone, phoneLookupErr := h.Queries.GetUserByPhone(r.Context(), phoneValue)
+	if phoneLookupErr == nil && userByPhone.Email != email {
+		writeError(w, http.StatusConflict, "phone is already assigned to another account")
+		return
+	}
+	if phoneLookupErr != nil && !isNotFound(phoneLookupErr) {
+		writeError(w, http.StatusInternalServerError, "failed to load user")
+		return
+	}
+
 	user, err := h.Queries.GetUserByEmail(r.Context(), email)
 	if err != nil {
 		if isNotFound(err) {
-			// Auto-create user with email so they can be invited before signing up
-			user, err = h.Queries.CreateUser(r.Context(), db.CreateUserParams{
-				Name:  email,
-				Email: email,
+			user, err = h.Queries.CreateInvitedUser(r.Context(), db.CreateInvitedUserParams{
+				Name:         name,
+				Email:        email,
+				Phone:        phoneValue,
+				PasswordHash: passwordValue,
 			})
 			if err != nil {
+				if isUniqueViolation(err) {
+					writeError(w, http.StatusConflict, "email or phone is already in use")
+					return
+				}
 				writeError(w, http.StatusInternalServerError, "failed to create user")
 				return
 			}
 		} else {
 			writeError(w, http.StatusInternalServerError, "failed to load user")
+			return
+		}
+	} else {
+		if userByPhone.ID.Valid && userByPhone.ID != user.ID {
+			writeError(w, http.StatusConflict, "phone is already assigned to another account")
+			return
+		}
+		user, err = h.Queries.UpdateUserPasswordCredentials(r.Context(), db.UpdateUserPasswordCredentialsParams{
+			ID:           user.ID,
+			Name:         name,
+			Phone:        phoneValue,
+			PasswordHash: passwordValue,
+		})
+		if err != nil {
+			if isUniqueViolation(err) {
+				writeError(w, http.StatusConflict, "phone is already assigned to another account")
+				return
+			}
+			writeError(w, http.StatusInternalServerError, "failed to update user credentials")
 			return
 		}
 	}

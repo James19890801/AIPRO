@@ -470,8 +470,9 @@ func (q *Queries) UpdateUser(ctx context.Context, arg UpdateUserParams) (User, e
 
 const updateUserPasswordCredentials = `-- name: UpdateUserPasswordCredentials :one
 UPDATE "user" SET
-    phone = $2,
-    password_hash = $3,
+    name = $2,
+    phone = $3,
+    password_hash = $4,
     password_updated_at = now(),
     auth_source = 'password',
     updated_at = now()
@@ -481,12 +482,18 @@ RETURNING id, name, email, avatar_url, created_at, updated_at, onboarded_at, onb
 
 type UpdateUserPasswordCredentialsParams struct {
 	ID           pgtype.UUID `json:"id"`
+	Name         string      `json:"name"`
 	Phone        pgtype.Text `json:"phone"`
 	PasswordHash pgtype.Text `json:"password_hash"`
 }
 
 func (q *Queries) UpdateUserPasswordCredentials(ctx context.Context, arg UpdateUserPasswordCredentialsParams) (User, error) {
-	row := q.db.QueryRow(ctx, updateUserPasswordCredentials, arg.ID, arg.Phone, arg.PasswordHash)
+	row := q.db.QueryRow(ctx, updateUserPasswordCredentials,
+		arg.ID,
+		arg.Name,
+		arg.Phone,
+		arg.PasswordHash,
+	)
 	var i User
 	err := row.Scan(
 		&i.ID,

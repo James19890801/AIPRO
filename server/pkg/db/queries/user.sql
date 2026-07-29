@@ -36,8 +36,9 @@ RETURNING *;
 
 -- name: UpdateUserPasswordCredentials :one
 UPDATE "user" SET
-    phone = $2,
-    password_hash = $3,
+    name = $2,
+    phone = $3,
+    password_hash = $4,
     password_updated_at = now(),
     auth_source = 'password',
     updated_at = now()

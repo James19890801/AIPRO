@@ -55,6 +55,7 @@ type UserResponse struct {
 	ID        string  `json:"id"`
 	Name      string  `json:"name"`
 	Email     string  `json:"email"`
+	Phone     *string `json:"phone"`
 	AvatarURL *string `json:"avatar_url"`
 	Language  *string `json:"language"`
 	// Pinned IANA tz; nil = no preference (use browser-detected tz).
@@ -85,6 +86,7 @@ func userToResponse(u db.User) UserResponse {
 		ID:                      uuidToString(u.ID),
 		Name:                    u.Name,
 		Email:                   u.Email,
+		Phone:                   textToPtr(u.Phone),
 		AvatarURL:               textToPtr(u.AvatarUrl),
 		Language:                textToPtr(u.Language),
 		Timezone:                textToPtr(u.Timezone),
@@ -109,6 +111,11 @@ type SendCodeRequest struct {
 type VerifyCodeRequest struct {
 	Email string `json:"email"`
 	Code  string `json:"code"`
+}
+
+type PasswordLoginRequest struct {
+	Phone    string `json:"phone"`
+	Password string `json:"password"`
 }
 
 func generateCode() (string, error) {
@@ -418,6 +425,46 @@ func (h *Handler) VerifyCode(w http.ResponseWriter, r *http.Request) {
 		Token: tokenString,
 		User:  userToResponse(user),
 	})
+}
+
+// PasswordLogin authenticates provisioned AIPRO users without SMS or email
+// verification. Accounts are created by a workspace owner or administrator.
+func (h *Handler) PasswordLogin(w http.ResponseWriter, r *http.Request) {
+	var req PasswordLoginRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeError(w, http.StatusBadRequest, "invalid request body")
+		return
+	}
+
+	phone, err := auth.NormalizePhone(req.Phone)
+	if err != nil || req.Password == "" {
+		writeError(w, http.StatusUnauthorized, "phone or password is incorrect")
+		return
+	}
+
+	user, err := h.Queries.GetUserByPhone(r.Context(), pgtype.Text{String: phone, Valid: true})
+	if err != nil || !auth.VerifyPassword(user.PasswordHash.String, req.Password) {
+		writeError(w, http.StatusUnauthorized, "phone or password is incorrect")
+		return
+	}
+
+	tokenString, err := h.issueJWT(user)
+	if err != nil {
+		slog.Warn("password login failed", append(logger.RequestAttrs(r), "error", err, "phone", phone)...)
+		writeError(w, http.StatusInternalServerError, "failed to generate token")
+		return
+	}
+	if err := auth.SetAuthCookies(w, tokenString); err != nil {
+		slog.Warn("failed to set auth cookies", "error", err)
+	}
+	if h.CFSigner != nil {
+		for _, cookie := range h.CFSigner.SignedCookies(time.Now().Add(auth.AuthTokenTTL())) {
+			http.SetCookie(w, cookie)
+		}
+	}
+
+	slog.Info("user logged in with password", append(logger.RequestAttrs(r), "user_id", uuidToString(user.ID))...)
+	writeJSON(w, http.StatusOK, LoginResponse{Token: tokenString, User: userToResponse(user)})
 }
 
 func (h *Handler) GetMe(w http.ResponseWriter, r *http.Request) {
