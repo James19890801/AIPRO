@@ -6,6 +6,10 @@ WHERE id = $1;
 SELECT * FROM "user"
 WHERE email = $1;
 
+-- name: GetUserByPhone :one
+SELECT * FROM "user"
+WHERE phone = $1;
+
 -- name: GetUsersByIDs :many
 -- Batch lookup from the GLOBAL user table (not gated on membership, so departed
 -- members still render). Used to enrich attribution initiator / originator refs on
@@ -16,6 +20,28 @@ WHERE id = ANY(@ids::uuid[]);
 -- name: CreateUser :one
 INSERT INTO "user" (name, email, avatar_url)
 VALUES ($1, $2, $3)
+RETURNING *;
+
+-- name: CreateInvitedUser :one
+INSERT INTO "user" (
+    name,
+    email,
+    phone,
+    password_hash,
+    password_updated_at,
+    auth_source
+)
+VALUES ($1, $2, $3, $4, now(), 'password')
+RETURNING *;
+
+-- name: UpdateUserPasswordCredentials :one
+UPDATE "user" SET
+    phone = $2,
+    password_hash = $3,
+    password_updated_at = now(),
+    auth_source = 'password',
+    updated_at = now()
+WHERE id = $1
 RETURNING *;
 
 -- name: UpdateUser :one

@@ -1047,7 +1047,11 @@ type User struct {
 	Language                pgtype.Text        `json:"language"`
 	ProfileDescription      string             `json:"profile_description"`
 	// User-preferred IANA timezone for report rendering (Viewing tz). NULL means "use the browser-detected tz at render time". Affects dashboards, charts, and any "today" label shown to this user. Does not affect data materialisation — all rollups remain in UTC.
-	Timezone pgtype.Text `json:"timezone"`
+	Timezone          pgtype.Text        `json:"timezone"`
+	Phone             pgtype.Text        `json:"phone"`
+	PasswordHash      pgtype.Text        `json:"password_hash"`
+	PasswordUpdatedAt pgtype.Timestamptz `json:"password_updated_at"`
+	AuthSource        string             `json:"auth_source"`
 }
 
 type UserComposioConnection struct {
