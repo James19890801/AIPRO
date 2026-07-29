@@ -196,8 +196,8 @@ describe("RuntimeDetail visibility section", () => {
   it("shows owner-editable visibility choices when the caller owns the runtime", () => {
     renderDetail(makeRuntime({ owner_id: "user-me" }));
     expect(screen.getByText("Visibility")).toBeInTheDocument();
-    expect(screen.getByText("Private")).toBeInTheDocument();
-    expect(screen.getByText("Public")).toBeInTheDocument();
+    expect(screen.getByText("Personal runtime")).toBeInTheDocument();
+    expect(screen.getByText("Space shared")).toBeInTheDocument();
   });
 
   it("keeps daemon CLI version details without rendering update controls", () => {
@@ -220,7 +220,7 @@ describe("RuntimeDetail visibility section", () => {
 
   it("flips visibility to public when the owner clicks the Public choice", async () => {
     renderDetail(makeRuntime({ owner_id: "user-me", visibility: "private" }));
-    fireEvent.click(screen.getByText("Public"));
+    fireEvent.click(screen.getByText("Space shared"));
     await waitFor(() =>
       expect(mockUpdateRuntime).toHaveBeenCalledWith("rt-1", { visibility: "public" }),
     );
@@ -228,9 +228,9 @@ describe("RuntimeDetail visibility section", () => {
 
   it("renders a read-only visibility chip when the caller cannot edit", () => {
     renderDetail(makeRuntime({ owner_id: "someone-else", visibility: "public" }));
-    expect(screen.getByText("Public")).toBeInTheDocument();
+    expect(screen.getByText("Space shared")).toBeInTheDocument();
     // The editor's "Private" choice button must not render in read-only mode.
-    expect(screen.queryByText("Private")).not.toBeInTheDocument();
+    expect(screen.queryByText("Personal runtime")).not.toBeInTheDocument();
   });
 
   // MUL-3352: an owner viewing an online local (self-healing) runtime

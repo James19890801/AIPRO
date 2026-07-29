@@ -115,12 +115,12 @@
     "diagnostics_cli": "CLI",
     "diagnostics_visibility": "공개 범위",
     "visibility_label": {
-      "private": "비공개",
-      "public": "공개"
+      "private": "개인 런타임",
+      "public": "공간 공유"
     },
     "visibility_hint": {
-      "private": "본인과 워크스페이스 관리자만 이 런타임에 에이전트를 만들 수 있습니다.",
-      "public": "워크스페이스 멤버라면 누구나 이 런타임에 에이전트를 만들 수 있습니다."
+      "private": "본인과 공간 관리자만 이 로컬 런타임을 사용할 수 있습니다.",
+      "public": "공간의 모든 멤버가 협업을 위해 이 런타임을 사용할 수 있습니다."
     },
     "visibility_toast_updated": "공개 범위를 {{visibility}}(으)로 설정했습니다",
     "visibility_toast_failed": "공개 범위를 업데이트하지 못했습니다",

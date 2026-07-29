@@ -115,12 +115,12 @@
     "diagnostics_cli": "CLI",
     "diagnostics_visibility": "可见性",
     "visibility_label": {
-      "private": "私有",
-      "public": "公开"
+      "private": "个人运行时",
+      "public": "空间共享"
     },
     "visibility_hint": {
-      "private": "仅你和工作区管理员可以在此运行时上创建智能体。",
-      "public": "工作区内任何成员都可以在此运行时上创建智能体。"
+      "private": "仅你和空间管理员可以使用这个本地运行时。",
+      "public": "空间内所有成员都可以使用这个运行时协同工作。"
     },
     "visibility_toast_updated": "可见性已设为「{{visibility}}」",
     "visibility_toast_failed": "更新可见性失败",

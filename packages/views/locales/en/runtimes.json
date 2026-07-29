@@ -120,12 +120,12 @@
     "diagnostics_cli": "CLI",
     "diagnostics_visibility": "Visibility",
     "visibility_label": {
-      "private": "Private",
-      "public": "Public"
+      "private": "Personal runtime",
+      "public": "Space shared"
     },
     "visibility_hint": {
-      "private": "Only you and workspace admins can create agents on this runtime.",
-      "public": "Any workspace member can create agents on this runtime."
+      "private": "Only you and space admins can use this local runtime.",
+      "public": "Every member of the space can use this runtime for collaboration."
     },
     "visibility_toast_updated": "Visibility set to {{visibility}}",
     "visibility_toast_failed": "Failed to update visibility",

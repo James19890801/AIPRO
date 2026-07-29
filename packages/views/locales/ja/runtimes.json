@@ -115,12 +115,12 @@
     "diagnostics_cli": "CLI",
     "diagnostics_visibility": "公開範囲",
     "visibility_label": {
-      "private": "非公開",
-      "public": "公開"
+      "private": "個人ランタイム",
+      "public": "スペース共有"
     },
     "visibility_hint": {
-      "private": "あなたとワークスペース管理者のみが、このランタイムでエージェントを作成できます。",
-      "public": "ワークスペースのメンバーなら誰でも、このランタイムでエージェントを作成できます。"
+      "private": "あなたとスペース管理者のみが、このローカルランタイムを使用できます。",
+      "public": "スペースのすべてのメンバーが共同作業にこのランタイムを使用できます。"
     },
     "visibility_toast_updated": "公開範囲を {{visibility}} に設定しました",
     "visibility_toast_failed": "公開範囲を更新できませんでした",
