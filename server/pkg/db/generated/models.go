@@ -1157,6 +1157,71 @@ type WebhookDelivery struct {
 	DispatchAttempts       int32              `json:"dispatch_attempts"`
 }
 
+type Workflow struct {
+	ID               pgtype.UUID        `json:"id"`
+	WorkspaceID      pgtype.UUID        `json:"workspace_id"`
+	Slug             string             `json:"slug"`
+	Title            string             `json:"title"`
+	Description      pgtype.Text        `json:"description"`
+	Status           string             `json:"status"`
+	CurrentDraftYaml string             `json:"current_draft_yaml"`
+	CreatedBy        pgtype.UUID        `json:"created_by"`
+	ArchivedAt       pgtype.Timestamptz `json:"archived_at"`
+	CreatedAt        pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt        pgtype.Timestamptz `json:"updated_at"`
+}
+
+type WorkflowNodeRun struct {
+	ID            pgtype.UUID        `json:"id"`
+	WorkspaceID   pgtype.UUID        `json:"workspace_id"`
+	WorkflowRunID pgtype.UUID        `json:"workflow_run_id"`
+	NodeKey       string             `json:"node_key"`
+	IssueID       pgtype.UUID        `json:"issue_id"`
+	Status        string             `json:"status"`
+	Stage         int32              `json:"stage"`
+	AssigneeType  string             `json:"assignee_type"`
+	AssigneeID    pgtype.UUID        `json:"assignee_id"`
+	Attempt       int32              `json:"attempt"`
+	MaxAttempts   int32              `json:"max_attempts"`
+	LastError     pgtype.Text        `json:"last_error"`
+	StartedAt     pgtype.Timestamptz `json:"started_at"`
+	CompletedAt   pgtype.Timestamptz `json:"completed_at"`
+	CreatedAt     pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt     pgtype.Timestamptz `json:"updated_at"`
+}
+
+type WorkflowRun struct {
+	ID                 pgtype.UUID        `json:"id"`
+	WorkspaceID        pgtype.UUID        `json:"workspace_id"`
+	WorkflowID         pgtype.UUID        `json:"workflow_id"`
+	WorkflowVersionID  pgtype.UUID        `json:"workflow_version_id"`
+	RootIssueID        pgtype.UUID        `json:"root_issue_id"`
+	Status             string             `json:"status"`
+	DefinitionSnapshot []byte             `json:"definition_snapshot"`
+	FailureReason      pgtype.Text        `json:"failure_reason"`
+	CreatedBy          pgtype.UUID        `json:"created_by"`
+	StartedAt          pgtype.Timestamptz `json:"started_at"`
+	CompletedAt        pgtype.Timestamptz `json:"completed_at"`
+	CreatedAt          pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt          pgtype.Timestamptz `json:"updated_at"`
+}
+
+type WorkflowVersion struct {
+	ID                 pgtype.UUID        `json:"id"`
+	WorkspaceID        pgtype.UUID        `json:"workspace_id"`
+	WorkflowID         pgtype.UUID        `json:"workflow_id"`
+	Version            int32              `json:"version"`
+	Status             string             `json:"status"`
+	DefinitionYaml     string             `json:"definition_yaml"`
+	CompiledDefinition []byte             `json:"compiled_definition"`
+	CompilerVersion    string             `json:"compiler_version"`
+	NodeCount          int32              `json:"node_count"`
+	CreatedBy          pgtype.UUID        `json:"created_by"`
+	PublishedAt        pgtype.Timestamptz `json:"published_at"`
+	CreatedAt          pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt          pgtype.Timestamptz `json:"updated_at"`
+}
+
 type Workspace struct {
 	ID           pgtype.UUID        `json:"id"`
 	Name         string             `json:"name"`
